@@ -475,6 +475,34 @@ main.wrap {
 .legend span:nth-child(4) i {
   background: #ebeff2;
 }
+.calendar .specialPill,
+.dayNotice .specialPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+}
+.calendar .specialPill.holiday,
+.dayNotice .specialPill.holiday {
+  background: #fff0e5;
+  border-color: #ffcbb0;
+  color: #b84412;
+}
+.calendar .specialPill.workday,
+.dayNotice .specialPill.workday {
+  background: #eaf3fb;
+  border-color: #c5dcf0;
+  color: #246b9e;
+}
 .week,
 .days {
   display: grid;
@@ -509,6 +537,11 @@ main.wrap {
   font-size: 14px;
   color: #546b7c;
   line-height: 19px;
+}
+.dayHead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 .day b {
   font:
@@ -653,6 +686,24 @@ aside {
 }
 .staydates small {
   margin-left: auto;
+}
+.dayNotice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -9px 0 15px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dayNotice.holiday {
+  background: #fff6ef;
+  color: #a64010;
+}
+.dayNotice.workday {
+  background: #f0f7fd;
+  color: #215f8d;
 }
 .priceline {
   color: #677b8b;
@@ -1144,6 +1195,11 @@ footer {
     width: 9px;
     height: 9px;
     border-radius: 3px;
+  }
+  .legend .specialPill {
+    width: 15px;
+    height: 15px;
+    font-size: 9px;
   }
   .week,
   .days {

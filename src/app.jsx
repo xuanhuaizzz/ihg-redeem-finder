@@ -33,6 +33,7 @@ import {
   label,
   fmt,
   bookingUrl,
+  chinaSpecialDays,
 } from './shared'
 import './style.css'
 
@@ -238,6 +239,7 @@ function App() {
     get = (d) => entries[d]?.rows.find((r) => r.id === hotel?.id)
   const point = get(date)?.points,
     cash = rates[date]?.rows.find((r) => r.id === hotel?.id)
+  const dateSpecial = chinaSpecialDays[date]
   const ranked = valid
     .filter((d) => get(d)?.points && (!weekend || [4, 5].includes(weekday(d))))
     .sort((a, b) => get(a).points - get(b).points)
@@ -770,6 +772,14 @@ function App() {
                     <i />
                     无房
                   </span>
+                  <span>
+                    <i className="specialPill holiday">休</i>
+                    节假日
+                  </span>
+                  <span>
+                    <i className="specialPill workday">班</i>
+                    调休上班
+                  </span>
                 </div>
               </div>
               <div className="week">
@@ -785,6 +795,7 @@ function App() {
                   const disabled = d < now || d > limit,
                     p = get(d)?.points,
                     dim = weekend && ![4, 5].includes(weekday(d))
+                  const special = chinaSpecialDays[d]
                   const lowest = p && p === min && !dim
                   const state = disabled
                     ? 'disabled'
@@ -802,9 +813,11 @@ function App() {
                       key={d}
                       aria-label={
                         label(d) +
+                        (special ? ' ' + special.label : '') +
                         ' ' +
                         (disabled ? '不可选' : p ? fmt(p) + ' 积分' : status(d))
                       }
+                      title={special?.label}
                       aria-pressed={d === date}
                       disabled={disabled}
                       onClick={() => chooseDate(d)}
@@ -812,10 +825,18 @@ function App() {
                         'day ' +
                         state +
                         (d === date ? ' selected' : '') +
-                        (dim ? ' dim' : '')
+                        (dim ? ' dim' : '') +
+                        (special ? ' ' + special.type : '')
                       }
                     >
-                      <span>{+d.slice(-2)}</span>
+                      <span className="dayHead">
+                        <span>{+d.slice(-2)}</span>
+                        {special && (
+                          <i className={`specialPill ${special.type}`}>
+                            {special.tag}
+                          </i>
+                        )}
+                      </span>
                       {lowest && <em>最低</em>}
                       {!disabled &&
                         (busy === d ? (
@@ -868,6 +889,14 @@ function App() {
                   {label(date)} <ArrowRight /> {label(addDays(date, 1))}
                   <small>1 晚</small>
                 </div>
+                {dateSpecial && (
+                  <div className={'dayNotice ' + dateSpecial.type}>
+                    <i className={'specialPill ' + dateSpecial.type}>
+                      {dateSpecial.tag}
+                    </i>
+                    <span>{dateSpecial.label}</span>
+                  </div>
+                )}
                 <div className="priceline">
                   {point ? (
                     <>
@@ -1154,6 +1183,11 @@ function App() {
                   选择目的地与酒店，点击「查询整月」。系统按天查询 IHG
                   中国官网，首次查询通常需要十几秒。可暂停后继续。相同目的地和日期的结果缓存
                   2 小时。过期报价最多展示 7 天并标注提醒，刷新整月可重新查询。
+                </p>
+                <h3>节假日怎么标？</h3>
+                <p>
+                  日历依据国务院办公厅 2027
+                  年节假日安排，将放假日期标为「休」，将调休上班日标为「班」。节假日数据随版本内置，后续年份需等待官方通知发布后更新。
                 </p>
                 <h3>颜色与价格</h3>
                 <p>

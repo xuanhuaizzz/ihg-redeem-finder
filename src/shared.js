@@ -49,6 +49,41 @@ export const addDays = (s, n) =>
   new Date(Date.parse(s + 'T00:00:00Z') + 86400000 * n)
     .toISOString()
     .slice(0, 10)
+// 国务院办公厅关于 2027 年部分节假日安排的通知（2026-11-05）
+// https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm
+const holidayRanges = [
+  { name: '元旦', from: '2027-01-01', to: '2027-01-03' },
+  { name: '春节', from: '2027-02-05', to: '2027-02-13' },
+  { name: '清明节', from: '2027-04-03', to: '2027-04-05' },
+  { name: '劳动节', from: '2027-05-01', to: '2027-05-05' },
+  { name: '端午节', from: '2027-06-09', to: '2027-06-09' },
+  { name: '中秋节', from: '2027-09-15', to: '2027-09-15' },
+  { name: '国庆节', from: '2027-10-01', to: '2027-10-07' },
+]
+const makeupWorkdays = [
+  { date: '2027-01-31', name: '春节调休上班' },
+  { date: '2027-02-14', name: '春节调休上班' },
+  { date: '2027-05-08', name: '劳动节调休上班' },
+  { date: '2027-09-26', name: '国庆节调休上班' },
+  { date: '2027-10-09', name: '国庆节调休上班' },
+]
+export const chinaSpecialDays = (() => {
+  const days = {}
+  for (const { name, from, to } of holidayRanges) {
+    for (let date = from; date <= to; date = addDays(date, 1)) {
+      days[date] = {
+        type: 'holiday',
+        tag: '休',
+        name,
+        label: name + '假期',
+      }
+    }
+  }
+  for (const { date, name } of makeupWorkdays) {
+    days[date] = { type: 'workday', tag: '班', name, label: name }
+  }
+  return days
+})()
 export function shiftMonth(m, n) {
   const d = new Date(m + '-01T00:00:00Z')
   d.setUTCMonth(d.getUTCMonth() + n)

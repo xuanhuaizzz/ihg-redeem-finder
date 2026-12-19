@@ -86,6 +86,20 @@ test('跨月、暂停再继续、收藏和比价，手机与桌面保持同样�
     await p.locator('.options button').first().click()
     await click('下个月')
     await p.locator('.day.normal,.day.best').first().waitFor()
+    await p.locator('.legend').getByText('节假日').waitFor()
+    await p.locator('.legend').getByText('调休上班').waitFor()
+    if (month === '2027-02') {
+      assert.equal(await p.locator('.day.holiday .specialPill').count(), 9)
+      assert.equal(await p.locator('.day.workday .specialPill').count(), 1)
+      const holiday = await p
+        .getByRole('button', { name: /2月5日.*春节假期/ })
+        .innerText()
+      const workday = await p
+        .getByRole('button', { name: /2月14日.*春节调休上班/ })
+        .innerText()
+      assert.match(holiday, /休/)
+      assert.match(workday, /班/)
+    }
     await click('查询整月')
     await click('暂停查询')
     await p.locator('.search:enabled').waitFor()

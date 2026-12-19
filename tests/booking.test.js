@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { datesOf, bookingUrl, addDays, weekday, cities } from '../src/shared.js'
+import {
+  datesOf,
+  bookingUrl,
+  addDays,
+  weekday,
+  cities,
+  chinaSpecialDays,
+} from '../src/shared.js'
 import { parseCard, parseOffers } from '../provider.js'
 const card = { id: 'SYXHA', title: 'InterContinental 三亚半山半岛洲际度假酒店' }
 test('跨年一晚的积分兑换链接保留入住信息', () => {
@@ -86,4 +93,32 @@ test('官网批量报价同时生成积分、无房和含税现金价', () => {
     { id: 'CCCCC', name: '乙酒店', cash: 901, currency: 'CNY' },
   ])
   assert.equal(quotes.cashCount, 4)
+})
+test('2027 年节假日与调休上班日按官方通知标记', () => {
+  assert.deepEqual(chinaSpecialDays['2027-01-01'], {
+    type: 'holiday',
+    tag: '休',
+    name: '元旦',
+    label: '元旦假期',
+  })
+  assert.equal(chinaSpecialDays['2027-02-05'].label, '春节假期')
+  assert.equal(chinaSpecialDays['2027-02-13'].label, '春节假期')
+  assert.equal(chinaSpecialDays['2027-02-04'], undefined)
+  assert.deepEqual(chinaSpecialDays['2027-02-14'], {
+    type: 'workday',
+    tag: '班',
+    name: '春节调休上班',
+    label: '春节调休上班',
+  })
+  assert.equal(chinaSpecialDays['2027-04-05'].tag, '休')
+  assert.equal(chinaSpecialDays['2027-05-05'].tag, '休')
+  assert.equal(chinaSpecialDays['2027-05-08'].tag, '班')
+  assert.equal(chinaSpecialDays['2027-06-09'].tag, '休')
+  assert.equal(chinaSpecialDays['2027-09-15'].tag, '休')
+  assert.equal(chinaSpecialDays['2027-10-07'].tag, '休')
+  assert.equal(chinaSpecialDays['2027-09-26'].tag, '班')
+  assert.equal(chinaSpecialDays['2027-10-09'].tag, '班')
+  const values = Object.values(chinaSpecialDays)
+  assert.equal(values.filter((day) => day.type === 'holiday').length, 29)
+  assert.equal(values.filter((day) => day.type === 'workday').length, 5)
 })
