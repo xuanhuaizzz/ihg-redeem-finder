@@ -1,0 +1,28 @@
+{
+  "name": "staypoints",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "start": "node server.js",
+    "build": "vite build",
+    "test": "node --test tests/*.test.js",
+    "dev": "npm run build && node server.js",
+    "lan": "node server.js --lan",
+    "pretest": "npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0",
+    "playwright": "1.66.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4"
+  }
+}
