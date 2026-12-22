@@ -15,7 +15,7 @@ const headers = {
   'user-agent': userAgent,
 }
 const hotelQuery =
-  'query GetHotelDetails($detailsInput:HotelArgs){getHotels(input:$detailsInput){hotelInfo{hotelCode profile{name}}}}'
+  'query GetHotelDetails($detailsInput:HotelArgs){getHotels(input:$detailsInput){hotelInfo{hotelCode profile{name latLong{lat lon}}}}}'
 let apiKeyTask
 
 async function discoverApiKey() {
@@ -112,10 +112,17 @@ export async function fetchHotels(city, date) {
     throw Error('官网未返回酒店列表')
   return hotels
     .filter((hotel) => /^[A-Z0-9]{5}$/.test(hotel.hotelCode))
-    .map((hotel) => ({
-      id: hotel.hotelCode,
-      name: hotel.profile?.name || hotel.hotelCode,
-    }))
+    .map((hotel) => {
+      const latitude = Number(hotel.profile?.latLong?.lat)
+      const longitude = Number(hotel.profile?.latLong?.lon)
+      return {
+        id: hotel.hotelCode,
+        name: hotel.profile?.name || hotel.hotelCode,
+        ...(Number.isFinite(latitude) && Number.isFinite(longitude)
+          ? { latitude, longitude }
+          : {}),
+      }
+    })
 }
 
 export function parseOffers(hotels, payload) {
@@ -134,6 +141,9 @@ export function parseOffers(hotels, payload) {
       name: hotel.name,
       points: points == null ? null : Math.round(points),
       status: points != null ? 'available' : offer ? 'unavailable' : 'unknown',
+      ...(Number.isFinite(hotel.latitude) && Number.isFinite(hotel.longitude)
+        ? { latitude: hotel.latitude, longitude: hotel.longitude }
+        : {}),
     }
   })
   const cashRows = hotels.flatMap((hotel) => {

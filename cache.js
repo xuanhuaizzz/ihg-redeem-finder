@@ -21,6 +21,7 @@ let active = 0
 const pathFor = (city, date, cash) =>
   join(cacheDir, (cash ? 'cash' : 'city') + '-' + city + '-' + date + '.json')
 const directoryPath = (city) => join(cacheDir, 'hotels-' + city + '.json')
+const directorySchemaVersion = 1
 
 function readJson(path) {
   try {
@@ -125,6 +126,7 @@ function directory(city, date) {
   const saved = readJson(path)
   if (
     saved &&
+    saved.coordinateVersion === directorySchemaVersion &&
     Array.isArray(saved.hotels) &&
     saved.hotels.length &&
     Date.now() - saved.at < directoryAge
@@ -133,7 +135,11 @@ function directory(city, date) {
   if (directoryPending.has(city)) return directoryPending.get(city)
   const task = fetchHotels(city, date)
     .then((hotels) => {
-      writeJson(path, { at: Date.now(), hotels })
+      writeJson(path, {
+        at: Date.now(),
+        hotels,
+        coordinateVersion: directorySchemaVersion,
+      })
       return hotels
     })
     .catch((error) => {

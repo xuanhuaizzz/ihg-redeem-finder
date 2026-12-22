@@ -24,6 +24,8 @@ const content = {
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
 }
+const tileFallback = (z, x, y) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="#edf3f1"/><path d="M0 64h256M0 128h256M0 192h256M64 0v256M128 0v256M192 0v256" stroke="#dfe9e6" stroke-width="1"/><path d="M-20 212C42 178 68 191 103 151s68-55 173-68" fill="none" stroke="#c8d9d4" stroke-width="5" stroke-linecap="round"/><path d="M-12 33C48 81 74 80 120 52s77-37 151 7" fill="none" stroke="#d6e4e0" stroke-width="3" stroke-linecap="round"/><text x="128" y="137" fill="#94aaa6" font-family="sans-serif" font-size="11" text-anchor="middle">底图暂不可用</text><text x="128" y="153" fill="#a4b6b2" font-family="sans-serif" font-size="9" text-anchor="middle">{z}/{x}/{y}</text></svg>`
 const server = createServer(async (req, res) => {
   const send = (data, status = 200) => {
     res.writeHead(status, {
@@ -95,6 +97,42 @@ const server = createServer(async (req, res) => {
           ),
         )
       return send({}, 404)
+    }
+    const tileMatch = pathname.match(/^\/tiles\/(\d+)\/(\d+)\/(\d+)\.png$/)
+    if (tileMatch) {
+      const z = Number(tileMatch[1])
+      const tileCount = 2 ** z
+      const x = Number(tileMatch[2])
+      const y = Number(tileMatch[3])
+      if (z > 19 || x >= tileCount || y >= tileCount) return send({}, 404)
+      try {
+        const upstream = await fetch(
+          `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
+          {
+            headers: {
+              Accept: 'image/png',
+              'User-Agent': 'ihg-redeem-finder/0.1 (local personal app)',
+            },
+            signal: AbortSignal.timeout(12000),
+          },
+        )
+        if (!upstream.ok) throw new Error(`tile ${upstream.status}`)
+        res.writeHead(200, {
+          'Content-Type': upstream.headers.get('content-type') || 'image/png',
+          'Cache-Control': 'public, max-age=86400',
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'no-referrer',
+        })
+        return res.end(Buffer.from(await upstream.arrayBuffer()))
+      } catch {
+        res.writeHead(200, {
+          'Content-Type': 'image/svg+xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'no-referrer',
+        })
+        return res.end(tileFallback(z, x, y))
+      }
     }
     const path = resolve(
       root,

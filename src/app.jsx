@@ -20,6 +20,9 @@ import {
   TrendingDown,
   LoaderCircle,
   ArrowDownUp,
+  Minus,
+  Plus,
+  LocateFixed,
 } from 'lucide-react'
 import {
   cities,
@@ -35,6 +38,7 @@ import {
   bookingUrl,
   chinaSpecialDays,
 } from './shared'
+import { familyCityView, familySearchUrl } from './family-hotels'
 import './style.css'
 
 const now = today(),
@@ -44,8 +48,14 @@ const months = Array.from({ length: 13 }, (_, i) =>
   shiftMonth(firstMonth, i),
 ).filter((m) => m <= limit.slice(0, 7))
 const firstHotel = { id: 'SYXHA', name: '三亚半山半岛洲际度假酒店' }
-const tabs = ['低分日历', '同城比价', '我的收藏']
+const MAP_TAB = 0
+const FAMILY_TAB = 1
+const CALENDAR_TAB = 2
+const COMPARE_TAB = 3
+const SAVED_TAB = 4
+const tabs = ['地图选酒店', '亲子酒店', '低分日历', '同城比价', '我的收藏']
 const SCAN_WORKERS = 3
+const MAP_RANGE_MAX_DAYS = 31
 const time = (at) =>
   new Date(at).toLocaleString('zh-CN', {
     month: 'numeric',
@@ -152,6 +162,347 @@ function Out({ city, date, hotel, children, kind = 'action' }) {
     </a>
   )
 }
+
+const tileSize = 256
+const mapZoomMin = 9
+const mapZoomMax = 16
+const project = (latitude, longitude, zoom) => {
+  const world = tileSize * 2 ** zoom
+  const lat = Math.max(-85.0511, Math.min(85.0511, latitude))
+  return {
+    x: ((longitude + 180) / 360) * world,
+    y:
+      ((1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2) *
+      world,
+  }
+}
+function mapShortName(name) {
+  return name
+    .replace(/洲际度假酒店|洲际酒店|酒店|度假村|度假酒店/g, '')
+    .slice(0, 13)
+}
+const datesBetween = (from, to) => {
+  const dates = []
+  for (let d = from; d <= to; d = addDays(d, 1)) dates.push(d)
+  return dates
+}
+function combineMapRows(dates, entries, directory) {
+  const byId = new Map(
+    directory.map((hotel) => [
+      hotel.id,
+      { hotel, byDate: new Map(), latitude: hotel.latitude, longitude: hotel.longitude },
+    ]),
+  )
+  for (const date of dates) {
+    for (const row of entries[date]?.rows || []) {
+      const current = byId.get(row.id) || {
+        hotel: row,
+        byDate: new Map(),
+        latitude: row.latitude,
+        longitude: row.longitude,
+      }
+      current.hotel = { ...current.hotel, ...row }
+      current.byDate.set(date, row)
+      if (!Number.isFinite(current.latitude) && Number.isFinite(row.latitude))
+        current.latitude = row.latitude
+      if (!Number.isFinite(current.longitude) && Number.isFinite(row.longitude))
+        current.longitude = row.longitude
+      byId.set(row.id, current)
+    }
+  }
+  return [...byId.values()].map(({ hotel, byDate, latitude, longitude }) => {
+    const points = dates.map((date) => Number(byDate.get(date)?.points))
+    const complete =
+      points.length > 0 && points.every((point) => Number.isFinite(point) && point > 0)
+    return {
+      ...hotel,
+      latitude,
+      longitude,
+      points: complete ? Math.round(points.reduce((sum, point) => sum + point, 0) / points.length) : null,
+      mapAverage: dates.length > 1,
+      mapComplete: complete,
+      mapDateCount: dates.length,
+    }
+  })
+}
+function MapView({ city, hotels, selectedId, onSelect, onContinue, favoriteIds }) {
+  const [zoom, setZoom] = useState(11)
+  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [size, setSize] = useState({ width: 760, height: 480 })
+  const drag = useRef(null)
+  const center = cities[city]
+  const centerPoint = project(center[0], center[1], zoom)
+  const located = hotels.filter(
+    (hotel) => Number.isFinite(hotel.latitude) && Number.isFinite(hotel.longitude),
+  )
+  const tileX = Math.floor(centerPoint.x / tileSize)
+  const tileY = Math.floor(centerPoint.y / tileSize)
+  const tiles = []
+  const tileCount = 2 ** zoom
+  for (let x = tileX - 2; x <= tileX + 2; x++) {
+    for (let y = tileY - 2; y <= tileY + 2; y++) {
+      if (y < 0 || y >= tileCount) continue
+      tiles.push({ x, y, key: `${x}:${y}` })
+    }
+  }
+  useEffect(() => {
+    const element = document.querySelector('.mapViewport')
+    if (!element) return
+    const resize = () =>
+      setSize({ width: element.clientWidth, height: element.clientHeight })
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  const layerPosition = {
+    transform: `translate(${size.width / 2 - centerPoint.x + pan.x}px, ${size.height / 2 - centerPoint.y + pan.y}px)`,
+  }
+  const markerPosition = (hotel) => {
+    const point = project(hotel.latitude, hotel.longitude, zoom)
+    return { left: point.x, top: point.y }
+  }
+  const changeZoom = (next) => {
+    setZoom(Math.max(mapZoomMin, Math.min(mapZoomMax, next)))
+    setPan({ x: 0, y: 0 })
+  }
+  const beginDrag = (event) => {
+    if (event.target.closest('.mapMarker, .mapControls')) return
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    drag.current = { x: event.clientX, y: event.clientY, pan }
+  }
+  const moveDrag = (event) => {
+    if (!drag.current) return
+    setPan({
+      x: drag.current.pan.x + event.clientX - drag.current.x,
+      y: drag.current.pan.y + event.clientY - drag.current.y,
+    })
+  }
+  const endDrag = () => {
+    drag.current = null
+  }
+  return (
+    <div className="mapPanel">
+      <div className="mapViewport" onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+        <div className="mapLayer" style={layerPosition}>
+          {tiles.map((tile) => (
+            <img
+              key={tile.key}
+              className="mapTile"
+              src={`/tiles/${zoom}/${((tile.x % tileCount) + tileCount) % tileCount}/${tile.y}.png`}
+              alt=""
+              draggable="false"
+              style={{ left: tile.x * tileSize, top: tile.y * tileSize }}
+            />
+          ))}
+          {located.map((hotel) => {
+            const selected = hotel.id === selectedId
+            const favorite = favoriteIds?.has(hotel.id)
+            const points = hotel.points
+            return (
+              <button
+                key={hotel.id}
+                className={'mapMarker' + (selected ? ' selected' : '') + (favorite ? ' favorite' : '')}
+                style={markerPosition(hotel)}
+                onClick={() => onSelect(hotel)}
+                title={`${hotel.name}${favorite ? ' · 已收藏' : ''} · ${points ? (hotel.mapAverage ? '平均 ' : '') + fmt(points) + ' 积分' : '暂无积分报价'}`}
+                aria-label={`${hotel.name}${favorite ? '，已收藏' : ''}，${points ? (hotel.mapAverage ? '平均 ' : '') + fmt(points) + ' 积分' : '暂无积分报价'}`}
+              >
+                <span className="mapPinPrice">
+                  {points ? (hotel.mapAverage ? '均值 ' : '') + fmt(points) : '—'}
+                </span>
+                <span className="mapPinName">
+                  {favorite && <b className="mapFavorite" aria-hidden="true">★</b>}
+                  {mapShortName(hotel.name)}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="mapControls" aria-label="地图控制">
+          <button aria-label="放大地图" title="放大" onClick={() => changeZoom(zoom + 1)} disabled={zoom === mapZoomMax}>
+            <Plus size={17} />
+          </button>
+          <button aria-label="缩小地图" title="缩小" onClick={() => changeZoom(zoom - 1)} disabled={zoom === mapZoomMin}>
+            <Minus size={17} />
+          </button>
+          <button aria-label="重置地图" title="重置视野" onClick={() => { setZoom(11); setPan({ x: 0, y: 0 }) }}>
+            <LocateFixed size={16} />
+          </button>
+        </div>
+        <div className="mapHint">拖动地图 · 缩放查看酒店分布</div>
+        {!located.length && <div className="mapEmpty">官网暂未返回酒店坐标，请查看下方酒店列表。</div>}
+        <div className="mapAttribution">© OpenStreetMap contributors</div>
+      </div>
+      {selectedId && (
+        <div className="mapSelectedAction">
+          <span>已选择 {hotels.find((hotel) => hotel.id === selectedId)?.name}</span>
+          <button className="action" onClick={onContinue}>查看按月积分</button>
+        </div>
+      )}
+    </div>
+  )
+}
+function FamilyHotelBoard({
+  city,
+  date,
+  favoriteIds,
+  onToggleFavorite,
+  onOpenCalendar,
+}) {
+  const view = familyCityView(city)
+  return (
+    <section className="panel familyBoard" aria-label={`${city}亲子酒店`}>
+      <div className="familyHead">
+        <div>
+          <span className="familyKicker">IHG 全品牌 · 小红书亲子样本</span>
+          <h2>{city}亲子酒店</h2>
+          <p>
+            从 2025–2026 年公开笔记中筛选明确写到具体 IHG 酒店、且包含亲子原句的个人入住记录；商家官号和泛合集不单独计入。
+          </p>
+        </div>
+        <div className={`familyStatus ${view.status}`}>
+          <b>
+            {view.hotels.length}/{view.target}
+          </b>
+          <small>{view.statusText}</small>
+        </div>
+      </div>
+
+      <div className="familyRule">
+        <span>检索口径</span>
+        <p>
+          “城市 + 洲际旗下 / IHG / 亲子酒店”，覆盖洲际、皇冠假日、假日、英迪格、voco、华邑、丽晶、智选假日等品牌；按有效笔记数、亲子设施关键词和最近发布时间排序。
+        </p>
+      </div>
+
+      {view.hotels.length > 0 ? (
+        <div className="familyList">
+          {view.hotels.map((item, index) => (
+            <article className="familyHotel" key={item.id}>
+              <div className="familyHotelHead">
+                <span className="familyRank">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <div className="familyNameLine">
+                    <h3>{item.name}</h3>
+                    {item.brand && <em>{item.brand}</em>}
+                    <small>{item.id}</small>
+                  </div>
+                  <p>
+                    {item.noteCount} 条有效小红书笔记 · 最近更新{' '}
+                    {item.newestDate || '—'}
+                  </p>
+                </div>
+                <Fav
+                  active={favoriteIds.has(item.id)}
+                  toggle={() => onToggleFavorite(item)}
+                />
+              </div>
+
+              {item.facilityLabels?.length > 0 && (
+                <div className="familyFacilities">
+                  {item.facilityLabels.map((label) => (
+                    <span key={label}>{label}</span>
+                  ))}
+                </div>
+              )}
+
+              <div className="familyQuotes">
+                {item.highlights?.slice(0, 2).map((quote) => (
+                  <blockquote key={quote}>
+                    <b>亲子体验</b>
+                    {quote}
+                  </blockquote>
+                ))}
+                {item.cautions?.slice(0, 2).map((quote) => (
+                  <blockquote className="caution" key={quote}>
+                    <b>需要留意</b>
+                    {quote}
+                  </blockquote>
+                ))}
+              </div>
+
+              <div className="familyActions">
+                <button
+                  className="action"
+                  onClick={() => onOpenCalendar(item)}
+                >
+                  <CalendarDays size={17} />
+                  查看积分日历
+                </button>
+                <Out city={city} date={date} hotel={item} kind="familyOut">
+                  IHG 官网
+                </Out>
+              </div>
+
+              <details className="familySources" open={index === 0}>
+                <summary>查看 {item.notes.length} 条小红书来源</summary>
+                <ol>
+                  {item.notes.map((note) => (
+                    <li key={note.id}>
+                      <a
+                        href={note.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {note.title}
+                      </a>
+                      <small>
+                        {note.author} · {note.date}
+                        {note.likes ? ` · ${note.likes} 赞` : ''}
+                      </small>
+                      {note.cautions?.map((quote) => (
+                        <p className="sourceCaution" key={quote}>
+                          {quote}
+                        </p>
+                      ))}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="familyEmpty">
+          <Building2 size={28} />
+          <h3>
+            {view.status === 'pending'
+              ? '这个城市还未完成核验'
+              : '暂未找到足够的亲子酒店证据'}
+          </h3>
+          <p>
+            {view.status === 'pending'
+              ? '后续会在较低检索频率下逐城补充；在此之前不会按酒店名称或品牌猜测亲子属性。'
+              : '已尝试检索，但公开帖子中没有同时满足明确酒店、近期个人入住和亲子原句的结果。'}
+          </p>
+          <a
+            href={familySearchUrl(city)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            打开小红书检索
+            <ArrowUpRight size={16} />
+          </a>
+        </div>
+      )}
+
+      <div className="familyFoot">
+        <span>核验日期 {view.updatedAt}</span>
+        <span>只保存公开链接和原帖摘录，不保存登录态</span>
+        <a
+          href={familySearchUrl(city)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          在小红书继续检索
+        </a>
+      </div>
+    </section>
+  )
+}
 const linkParams = new URLSearchParams(location.search)
 const initialCity = Object.hasOwn(cities, linkParams.get('city'))
   ? linkParams.get('city')
@@ -166,15 +517,28 @@ const initialDate =
     : months[1] + '-10'
 const initialHotel =
   initialCity === '三亚' && !linkParams.has('hotel') ? firstHotel : null
+const initialTab =
+  linkParams.get('mode') === '1'
+    ? COMPARE_TAB
+    : linkParams.get('mode') === '0'
+      ? CALENDAR_TAB
+      : MAP_TAB
 function App() {
-  const [tab, setTab] = useState(linkParams.get('mode') === '1' ? 1 : 0),
+  const [tab, setTab] = useState(initialTab),
     [city, setCity] = useState(initialCity),
     [date, setDate] = useState(initialDate)
+  const [mapMode, setMapMode] = useState('day')
+  const [mapStart, setMapStart] = useState(now)
+  const [mapEnd, setMapEnd] = useState(addDays(now, 6))
   const requestedHotel = useRef(linkParams.get('hotel'))
   const [phone, setPhone] = useState(null)
   async function showPhone() {
     showInfo('phone')
-    const query = new URLSearchParams({ city, date, mode: tab === 1 ? 1 : 0 })
+    const query = new URLSearchParams({
+      city,
+      date,
+      mode: tab === COMPARE_TAB ? 1 : tab === MAP_TAB ? 2 : 0,
+    })
     if (hotel) query.set('hotel', hotel.id)
     setPhone(null)
     try {
@@ -190,6 +554,7 @@ function App() {
     [directory, setDirectory] = useState(initialHotel ? [initialHotel] : [])
   const [entries, setEntries] = useState({}),
     [rates, setRates] = useState({})
+  const [mapSelected, setMapSelected] = useState(initialHotel)
   const [compareFilter, setCompareFilter] = useState('')
   const [open, changeOpen] = useState(''),
     [keyword, filter] = useState(''),
@@ -203,16 +568,21 @@ function App() {
     [err, fail] = useState(''),
     [failed, setFailed] = useState([])
   const [cashBusy, setCashBusy] = useState(false),
-    [cashError, setCashError] = useState(false)
+    [cashError, setCashError] = useState(false),
+    [mapBusy, setMapBusy] = useState(false),
+    [mapError, setMapError] = useState(false)
   const gen = useRef(0),
     scan = useRef(0),
     cashGen = useRef(0),
+    mapGen = useRef(0),
     busyDates = useRef(new Set()),
     bar = useRef(null),
     detail = useRef(null)
   const month = date.slice(0, 7),
     days = datesOf(month),
     valid = days.filter((d) => d >= now && d <= limit)
+  const mapDates =
+    mapMode === 'day' ? [mapStart] : datesBetween(mapStart, mapEnd)
   const setOpen = (v) => {
     filter('')
     changeOpen(v)
@@ -264,7 +634,7 @@ function App() {
     }
     setDirectory((old) => {
       const byId = new Map(old.map((x) => [x.id, x]))
-      for (const { id, name } of entry.rows) byId.set(id, { id, name })
+      for (const item of entry.rows) byId.set(item.id, item)
       return [...byId.values()]
     })
     const requested = entry.rows.find((h) => h.id === requestedHotel.current)
@@ -311,6 +681,41 @@ function App() {
       endBusy(d, token)
     }
   }
+  async function fetchMapPeriod(refresh = false) {
+    const task = ++mapGen.current
+    setMapBusy(true)
+    setMapError(false)
+    let failedCount = 0
+    try {
+      for (const d of mapDates) {
+        const hasCoordinates = entries[d]?.rows?.some(
+          (item) => item.latitude != null && item.longitude != null,
+        )
+        if (!refresh && entries[d] && !entries[d].stale && hasCoordinates) continue
+        try {
+          const entry = await api('day', city, d, false, refresh || !hasCoordinates)
+          if (task !== mapGen.current) return
+          saveEntry(d, entry)
+        } catch {
+          failedCount++
+        }
+      }
+      if (task === mapGen.current) {
+        setMapError(failedCount > 0)
+        setMapSelected((selected) => {
+          const available = combineMapRows(mapDates, entries, directory)
+          return available.find((item) => item.id === selected?.id) ||
+            available.find((item) => Number.isFinite(item.latitude)) ||
+            available[0] ||
+            null
+        })
+      }
+    } catch {
+      if (task === mapGen.current) setMapError(true)
+    } finally {
+      if (task === mapGen.current) setMapBusy(false)
+    }
+  }
   async function getCash(d, refresh = false) {
     const task = ++cashGen.current
     setCashError(false)
@@ -325,6 +730,7 @@ function App() {
     }
   }
   useEffect(() => {
+    if (tab === MAP_TAB || tab === FAMILY_TAB) return
     const token = ++gen.current
     pause()
     busyDates.current.clear()
@@ -350,7 +756,21 @@ function App() {
         await fetchDay(date, false, token, city)
     }
     start()
-  }, [city, month])
+  }, [city, month, tab])
+  useEffect(() => {
+    if (tab !== MAP_TAB) return
+    const needsQuery = mapDates.some((d) => {
+      const entry = entries[d]
+      return (
+        !entry ||
+        entry.stale ||
+        !entry.rows?.some(
+          (item) => item.latitude != null && item.longitude != null,
+        )
+      )
+    })
+    if (needsQuery) fetchMapPeriod()
+  }, [city, tab, mapMode, mapStart, mapEnd])
   useEffect(() => {
     ++cashGen.current
     setCashBusy(false)
@@ -358,7 +778,9 @@ function App() {
   }, [date, city, tab])
   useEffect(() => {
     if (
-      tab !== 2 &&
+      tab !== SAVED_TAB &&
+      tab !== MAP_TAB &&
+      tab !== FAMILY_TAB &&
       !entries[date] &&
       Object.keys(entries).length &&
       !busyDates.current.has(date) &&
@@ -368,9 +790,9 @@ function App() {
   }, [date, city, tab, busy, running, entries, failed])
   useEffect(() => {
     if (
-      tab !== 2 &&
+      (tab === CALENDAR_TAB || tab === COMPARE_TAB) &&
       offer &&
-      (tab === 1 || point) &&
+      (tab === COMPARE_TAB || point) &&
       !rates[date] &&
       !cashBusy &&
       !cashError
@@ -384,7 +806,11 @@ function App() {
       pause()
       return
     }
-    if (tab === 1) {
+    if (tab === MAP_TAB) {
+      await fetchMapPeriod(true)
+      return
+    }
+    if (tab === COMPARE_TAB) {
       await Promise.all([fetchDay(date, true), getCash(date, true)])
       return
     }
@@ -444,6 +870,7 @@ function App() {
       setEntries({})
       setRates({})
       setHotel(h || null)
+      setMapSelected(h || null)
     } else if (h) setHotel(h)
     setOpen('')
   }
@@ -467,13 +894,26 @@ function App() {
     }
     setDate(d)
     setOpen('')
-    if (tab === 0 && window.innerWidth <= 820)
+    if (tab === CALENDAR_TAB && window.innerWidth <= 820)
       requestAnimationFrame(() =>
         detail.current?.scrollIntoView({
           behavior: 'smooth',
           block: 'nearest',
         }),
       )
+  }
+  function chooseMapStart(d) {
+    if (!d || d < now || d > limit) return
+    setMapStart(d)
+    setMapEnd((current) => {
+      const max = addDays(d, MAP_RANGE_MAX_DAYS - 1)
+      return current < d ? d : current > max ? max : current
+    })
+  }
+  function chooseMapEnd(d) {
+    const max = addDays(mapStart, MAP_RANGE_MAX_DAYS - 1)
+    if (!d || d < mapStart || d > max) return
+    setMapEnd(d)
   }
   function toggle(h, place = city) {
     if (!h) return
@@ -510,8 +950,12 @@ function App() {
     </label>
   )
   const actionTitle =
-    tab === 1
-      ? '查询比价'
+    tab === MAP_TAB
+      ? mapMode === 'range'
+        ? '查询时间段价格'
+        : '查询日期价格'
+      : tab === COMPARE_TAB
+        ? '查询比价'
       : running
         ? '暂停查询'
         : done === valid.length
@@ -549,6 +993,10 @@ function App() {
   useEffect(() => {
     if (currencies.size > 1) setSort('积分从低到高')
   }, [currencies.size])
+  const mapRows = combineMapRows(mapDates, entries, directory)
+  const mapHotels = mapRows.length ? mapRows : directory
+  const selectedMapHotel =
+    mapHotels.find((item) => item.id === mapSelected?.id) || mapSelected
   return (
     <>
       <header>
@@ -589,11 +1037,19 @@ function App() {
       <section className="hero">
         <div className="wrap">
           <div className="eyebrow">IHG ONE REWARDS</div>
-          <h1>{['积分房低分日历', '同城积分房比价', '我的收藏'][tab]}</h1>
+          <h1>
+            {[
+              '地图选酒店',
+              'IHG 亲子酒店',
+              '积分房低分日历',
+              '同城积分房比价',
+              '我的收藏',
+            ][tab]}
+          </h1>
         </div>
       </section>
       <main className="wrap">
-        {tab !== 2 && (
+        {tab !== SAVED_TAB && (
           <div className="searchbar" ref={bar}>
             <Picker
               {...pickProps}
@@ -616,7 +1072,16 @@ function App() {
               </div>
               {!locations.length && <p>暂无匹配城市</p>}
             </Picker>
-            {!tab && (
+            {tab === FAMILY_TAB && (
+              <div className="familySearchNote">
+                <Building2 size={21} />
+                <span>
+                  <b>亲子酒店榜</b>
+                  <small>小红书 2025–2026 · IHG 全品牌</small>
+                </span>
+              </div>
+            )}
+            {tab === CALENDAR_TAB && (
               <Picker
                 {...pickProps}
                 kind="hotel"
@@ -654,7 +1119,7 @@ function App() {
                 </div>
               </Picker>
             )}
-            {tab === 0 ? (
+            {tab === CALENDAR_TAB ? (
               <Picker
                 {...pickProps}
                 kind="month"
@@ -674,7 +1139,7 @@ function App() {
                   ))}
                 </div>
               </Picker>
-            ) : (
+            ) : tab === COMPARE_TAB ? (
               <label className="datePick">
                 <CalendarDays size={21} />
                 <span>
@@ -697,31 +1162,102 @@ function App() {
                   />
                 </span>
               </label>
+            ) : tab === MAP_TAB ? (
+              <div className="mapDate">
+                <CalendarDays size={21} />
+                <div className="mapDateContent">
+                  <div className="mapModeSwitch" role="group" aria-label="地图价格范围">
+                    <button
+                      className={mapMode === 'day' ? 'chosen' : ''}
+                      aria-pressed={mapMode === 'day'}
+                      onClick={() => setMapMode('day')}
+                    >
+                      单日
+                    </button>
+                    <button
+                      className={mapMode === 'range' ? 'chosen' : ''}
+                      aria-pressed={mapMode === 'range'}
+                      onClick={() => setMapMode('range')}
+                    >
+                      时间段
+                    </button>
+                  </div>
+                  {mapMode === 'day' ? (
+                    <label className="mapDateInput">
+                      <small>入住日期 · 1 晚</small>
+                      <b>{shortDate(mapStart)}</b>
+                      <input
+                        type="date"
+                        aria-label="地图入住日期"
+                        min={now}
+                        max={limit}
+                        value={mapStart}
+                        onChange={(e) => chooseMapStart(e.target.value)}
+                      />
+                    </label>
+                  ) : (
+                    <div className="mapRangeDates">
+                      <label className="mapRangeDate">
+                        <small>开始日期</small>
+                        <input
+                          type="date"
+                          aria-label="地图开始日期"
+                          min={now}
+                          max={limit}
+                          value={mapStart}
+                          onChange={(e) => chooseMapStart(e.target.value)}
+                        />
+                      </label>
+                      <span>至</span>
+                      <label className="mapRangeDate">
+                        <small>结束日期</small>
+                        <input
+                          type="date"
+                          aria-label="地图结束日期"
+                          min={mapStart}
+                          max={Math.min(limit, addDays(mapStart, MAP_RANGE_MAX_DAYS - 1))}
+                          value={mapEnd}
+                          onChange={(e) => chooseMapEnd(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
+            {tab !== FAMILY_TAB && (
+              <button
+                className="search action"
+                onClick={query}
+                disabled={tab === MAP_TAB ? mapBusy : !!busy && !running}
+              >
+                {tab === MAP_TAB ? (
+                  mapBusy ? <LoaderCircle className="spin" /> : <RefreshCw />
+                ) : running ? (
+                  <Pause />
+                ) : busy ? (
+                  <LoaderCircle className="spin" />
+                ) : done === valid.length && tab === CALENDAR_TAB ? (
+                  <RefreshCw />
+                ) : (
+                  <Search />
+                )}
+                {(tab === MAP_TAB ? mapBusy : busy) && !running
+                  ? '查询中'
+                  : actionTitle}
+              </button>
             )}
-            <button
-              className="search action"
-              onClick={query}
-              disabled={!!busy && !running}
-            >
-              {running ? (
-                <Pause />
-              ) : busy ? (
-                <LoaderCircle className="spin" />
-              ) : done === valid.length && !tab ? (
-                <RefreshCw />
-              ) : (
-                <Search />
-              )}
-              {busy && !running ? '查询中' : actionTitle}
-            </button>
           </div>
         )}
-        {tab !== 2 && stale.length > 0 && (
+        {tab !== MAP_TAB &&
+          tab !== FAMILY_TAB &&
+          tab !== SAVED_TAB &&
+          stale.length > 0 && (
           <div className="warning">
             有 {stale.length} 天为超过 2 小时的历史报价，请刷新后再兑换。
           </div>
         )}
-        {tab !== 2 && err && (
+        {tab !== MAP_TAB && tab !== FAMILY_TAB && tab !== SAVED_TAB && err && (
           <div className="warning" role="alert">
             {err}
             <button
@@ -732,7 +1268,107 @@ function App() {
             </button>
           </div>
         )}
-        {tab === 0 && (
+        {tab === MAP_TAB && (
+          <section className="panel mapSection">
+            <div className="mapSectionHead">
+              <div>
+                <h2>{city} IHG 酒店分布</h2>
+                <p>
+                  {mapMode === 'range'
+                    ? `${shortDate(mapStart)}至${shortDate(mapEnd)}，每天都有积分报价的酒店显示平均积分`
+                    : `${shortDate(mapStart)}入住 1 晚的积分价格`}
+                  {' · 共 '}
+                  {mapRows.length || directory.length} 家酒店
+                </p>
+              </div>
+              {mapError && (
+                <div className="mapError" role="alert">
+                  所选日期的官网积分价格暂未完整取得，请重试或查看下方酒店列表。
+                </div>
+              )}
+            </div>
+            <div className="mapLayout">
+              <MapView
+                city={city}
+                hotels={mapHotels}
+                selectedId={selectedMapHotel?.id}
+                favoriteIds={cityFavorites}
+                onSelect={setMapSelected}
+                onContinue={() => {
+                  setHotel(selectedMapHotel)
+                  setDate(mapStart)
+                  switchTab(CALENDAR_TAB)
+                }}
+              />
+              <section className="mapHotelList">
+                <h3>{mapMode === 'range' ? '时间段平均积分' : '单日积分价格'}</h3>
+                <p className="sub">
+                  {mapMode === 'range'
+                    ? '区间内只要有一天没有积分报价，就显示 —'
+                    : '点击酒店后查看它的按月积分'}
+                </p>
+                <div>
+                  {mapHotels
+                    .slice()
+                    .sort((a, b) => (a.points || Infinity) - (b.points || Infinity))
+                    .map((item) => (
+                      <button
+                        key={item.id}
+                        className={item.id === selectedMapHotel?.id ? 'chosen' : ''}
+                        onClick={() => setMapSelected(item)}
+                      >
+                        <span>
+                          <b>{item.name}</b>
+                          <small>
+                            {item.id}
+                            {mapMode === 'range' && item.points
+                              ? ` · ${mapDates.length} 天平均`
+                              : ''}
+                          </small>
+                        </span>
+                        <strong>
+                          {mapMode === 'range'
+                            ? item.points
+                              ? `均值 ${fmt(item.points)}`
+                              : '—'
+                            : item.points
+                              ? fmt(item.points)
+                              : item.status === 'unavailable'
+                                ? '无房'
+                                : '暂无报价'}
+                        </strong>
+                      </button>
+                    ))}
+                </div>
+                {!mapHotels.length && <p>正在查询官网酒店…</p>}
+                {selectedMapHotel && (
+                  <button
+                    className="action mapListAction"
+                    onClick={() => {
+                      setHotel(selectedMapHotel)
+                      switchTab(CALENDAR_TAB)
+                    }}
+                  >
+                    查看 {selectedMapHotel.name} 的按月积分
+                  </button>
+                )}
+              </section>
+            </div>
+          </section>
+        )}
+        {tab === FAMILY_TAB && (
+          <FamilyHotelBoard
+            city={city}
+            date={date}
+            favoriteIds={cityFavorites}
+            onToggleFavorite={(item) => toggle(item, city)}
+            onOpenCalendar={(item) => {
+              chooseCity(city, { id: item.id, name: item.name })
+              switchTab(CALENDAR_TAB)
+            }}
+          />
+        )}
+        {tab === CALENDAR_TAB && (
           <div className="layout">
             <section className="panel calendar">
               <div className="calhead">
@@ -976,7 +1612,7 @@ function App() {
             </aside>
           </div>
         )}
-        {tab === 1 && (
+        {tab === COMPARE_TAB && (
           <section className="panel comparison">
             <div className="comphead">
               <h2>
@@ -1039,7 +1675,7 @@ function App() {
                     className="hotelLink"
                     onClick={() => {
                       setHotel(h)
-                      switchTab(0)
+                      switchTab(CALENDAR_TAB)
                     }}
                   >
                     {h.name}
@@ -1084,7 +1720,7 @@ function App() {
             </div>
           </section>
         )}
-        {tab === 2 && (
+        {tab === SAVED_TAB && (
           <section className="panel saved">
             <h2>
               收藏的酒店 <small>{favs.length} 家</small>
@@ -1096,7 +1732,7 @@ function App() {
                   className="hotelLink"
                   onClick={() => {
                     chooseCity(h.city, h)
-                    switchTab(0)
+                    switchTab(CALENDAR_TAB)
                   }}
                 >
                   {h.name}
@@ -1108,7 +1744,7 @@ function App() {
                   className="out"
                   onClick={() => {
                     chooseCity(h.city, h)
-                    switchTab(0)
+                    switchTab(CALENDAR_TAB)
                   }}
                 >
                   低分日历 <ChevronRight />
@@ -1120,7 +1756,7 @@ function App() {
                 <Heart size={32} />
                 <h3>还没有收藏酒店</h3>
                 <p>点击酒店旁的爱心，下次可以从这里直接查看日历。</p>
-                <button className="action" onClick={() => switchTab(0)}>
+                <button className="action" onClick={() => switchTab(CALENDAR_TAB)}>
                   查看低分日历
                 </button>
               </div>

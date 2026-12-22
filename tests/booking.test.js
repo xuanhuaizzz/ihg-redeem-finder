@@ -94,6 +94,27 @@ test('官网批量报价同时生成积分、无房和含税现金价', () => {
   ])
   assert.equal(quotes.cashCount, 4)
 })
+test('官网酒店目录坐标会保留到积分报价行', () => {
+  const quotes = parseOffers(
+    [{ id: 'AAAAB', name: '甲酒店', latitude: 31.23, longitude: 121.47 }],
+    {
+      hotels: [
+        {
+          hotelMnemonic: 'AAAAB',
+          lowestPointsOnlyCost: { points: 20000 },
+        },
+      ],
+    },
+  )
+  assert.deepEqual(quotes.rows[0], {
+    id: 'AAAAB',
+    name: '甲酒店',
+    points: 20000,
+    status: 'available',
+    latitude: 31.23,
+    longitude: 121.47,
+  })
+})
 test('2027 年节假日与调休上班日按官方通知标记', () => {
   assert.deepEqual(chinaSpecialDays['2027-01-01'], {
     type: 'holiday',
