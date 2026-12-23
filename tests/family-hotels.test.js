@@ -57,7 +57,7 @@ test('城市视图区分完整、部分、无结果和待核验状态', () => {
   const haikou = familyCityView('海口')
   assert.equal(haikou.status, 'insufficient')
   assert.deepEqual(haikou.hotels, [])
-  const pending = familyCityView('香港')
+  const pending = familyCityView('未核验测试城')
   assert.equal(pending.status, 'pending')
   assert.deepEqual(pending.hotels, [])
 })

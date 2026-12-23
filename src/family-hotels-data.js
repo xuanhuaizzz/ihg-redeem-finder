@@ -2719,8 +2719,30 @@ export const familyHotelsData = {
           "cardsSeen": 27,
           "opened": 4,
           "hotels": 1
+        },
+        {
+          "queryIndex": 1,
+          "query": "三亚 IHG 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 0,
+          "hotels": 1
+        },
+        {
+          "queryIndex": 2,
+          "query": "三亚 亲子酒店 皇冠假日 假日 英迪格",
+          "cardsSeen": 28,
+          "opened": 0,
+          "hotels": 1
+        },
+        {
+          "queryIndex": 3,
+          "query": "三亚 洲际旗下 酒店 带娃 遛娃 入住体验",
+          "cardsSeen": 27,
+          "opened": 0,
+          "hotels": 1
         }
       ],
+      "debug": [],
       "hotels": [
         {
           "id": "SYXIC",
@@ -2768,6 +2790,1388 @@ export const familyHotelsData = {
           ]
         }
       ]
+    },
+    "香港": {
+      "city": "香港",
+      "target": 5,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "香港 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 1
+        },
+        {
+          "queryIndex": 1,
+          "query": "香港 IHG 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 0,
+          "hotels": 1
+        },
+        {
+          "queryIndex": 2,
+          "query": "香港 亲子酒店 皇冠假日 假日 英迪格",
+          "cardsSeen": 30,
+          "opened": 0,
+          "hotels": 1
+        }
+      ],
+      "debug": [],
+      "hotels": [
+        {
+          "id": "HKGHC",
+          "name": "香港丽晶酒店",
+          "brand": "丽晶",
+          "score": 38,
+          "noteCount": 1,
+          "newestDate": "2026-02-23",
+          "highlights": [
+            "香港丽晶，亲子过年"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "699c38dd000000001a02befb",
+              "title": "香港丽晶，亲子过年",
+              "author": "ligninss",
+              "date": "2026-02-23",
+              "url": "https://www.xiaohongshu.com/explore/699c38dd000000001a02befb",
+              "likes": "9",
+              "highlights": [
+                "香港丽晶，亲子过年"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
+    },
+    "东京": {
+      "city": "东京",
+      "target": 5,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "东京 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 2
+        },
+        {
+          "queryIndex": 1,
+          "query": "东京 IHG 亲子酒店",
+          "cardsSeen": 0,
+          "opened": 0,
+          "hotels": 2
+        },
+        {
+          "queryIndex": 2,
+          "query": "东京 亲子酒店 皇冠假日 假日 英迪格",
+          "cardsSeen": 30,
+          "opened": 0,
+          "hotels": 2
+        }
+      ],
+      "debug": [],
+      "hotels": [
+        {
+          "id": "TYOHC",
+          "name": "东京全日空洲际酒店",
+          "brand": "洲际",
+          "score": 42,
+          "noteCount": 1,
+          "newestDate": "2026-08-01",
+          "highlights": [
+            "适合孩子的主题餐厅🍴",
+            "位于日本东京全日空洲际酒店36层的ル・プチシェフ餐厅，满足了孩子对童话般小小世界的所有幻想，孩子超级开心"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "6a6dea28000000002403dd05",
+              "title": "适合孩子的主题餐厅🍴",
+              "author": "Eileen",
+              "date": "2026-08-01",
+              "url": "https://www.xiaohongshu.com/explore/6a6dea28000000002403dd05",
+              "likes": "12",
+              "highlights": [
+                "适合孩子的主题餐厅🍴",
+                "位于日本东京全日空洲际酒店36层的ル・プチシェフ餐厅，满足了孩子对童话般小小世界的所有幻想，孩子超级开心"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        },
+        {
+          "id": "TYOHB",
+          "name": "东京湾洲际酒店",
+          "brand": "洲际",
+          "score": 38,
+          "noteCount": 1,
+          "newestDate": "2026-03-08",
+          "highlights": [
+            "窗外是富士山｜东京箱根美术馆亲子治愈时刻"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "699d9b21000000001d0243fe",
+              "title": "窗外是富士山｜东京箱根美术馆亲子治愈时刻",
+              "author": "阿布布布er",
+              "date": "2026-03-08",
+              "url": "https://www.xiaohongshu.com/explore/699d9b21000000001d0243fe",
+              "likes": "4",
+              "highlights": [
+                "窗外是富士山｜东京箱根美术馆亲子治愈时刻"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
+    },
+    "大阪": {
+      "city": "大阪",
+      "target": 5,
+      "status": "insufficient",
+      "opened": 2,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "大阪 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 0,
+          "hotels": 0
+        },
+        {
+          "queryIndex": 1,
+          "query": "大阪 IHG 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 2,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "6a7fbeef00000000250134a7",
+          "title": "居家亲子推荐-新大阪假日套房酒店",
+          "author": "Menda zhou",
+          "dateText": "08-15",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "69128037000000000300cfc6",
+          "title": "日本6天5晚｜名古屋大阪｜亲子游纯玩攻略",
+          "author": "是屁桃呀",
+          "dateText": "2025-11-11",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "新加坡": {
+      "city": "新加坡",
+      "target": 5,
+      "status": "insufficient",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "新加坡 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "6843aeb90000000021002d37",
+          "title": "新加坡洲际 遛娃",
+          "author": "麦琪的小橘子",
+          "dateText": "编辑于 2025-06-28",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6b29f1be0000000006027b8f",
+          "title": "亲子出差都能住的洲际系智选假日",
+          "author": "HiPanda",
+          "dateText": "11小时前 上海",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "69084d06000000000301ddb1",
+          "title": "新加坡六天五晚亲子游",
+          "author": "sylvia小花",
+          "dateText": "2025-11-03",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "曼谷": {
+      "city": "曼谷",
+      "target": 5,
+      "status": "insufficient",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "曼谷 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 3,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "696cafe2000000000e03d3ad",
+          "title": "泰国华欣万豪酒店｜亲子度假实至名归",
+          "author": "Mr.D在路上",
+          "dateText": "01-18",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6a23df2100000000210171be",
+          "title": "曼谷亲子酒店系列",
+          "author": "yumi_Liang",
+          "dateText": "编辑于 06-07",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "69a826ea000000000d00b0a2",
+          "title": "它居然可以算是家亲子酒店",
+          "author": "哈喽ki啼儿",
+          "dateText": "编辑于 03-10",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "普吉岛": {
+      "city": "普吉岛",
+      "target": 5,
+      "status": "insufficient",
+      "opened": 2,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "普吉岛 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 2,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "693bfe98000000001e03a2fb",
+          "title": "📝和两岁宝宝普吉岛洲际酒店度假记录",
+          "author": "在下毛毛雨",
+          "dateText": "编辑于 02-12",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "69423b4d000000001902697c",
+          "title": "请大数据帮我推给去过普吉岛亲子酒店的人",
+          "author": "星星最棒了",
+          "dateText": "2025-12-17",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "巴厘岛": {
+      "city": "巴厘岛",
+      "target": 5,
+      "status": "insufficient",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "巴厘岛 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "69004a860000000003010759",
+          "title": "遛娃200分的巴厘岛金巴兰movenpick 瑞享",
+          "author": "鲁糯糯",
+          "dateText": "编辑于 2025-10-29",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6a0148c000000000070120ea",
+          "title": "巴厘岛金巴兰洲际-亲子躺平好选择",
+          "author": "六十六",
+          "dateText": "编辑于 05-13",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "69fb3c9f00000000350391cc",
+          "title": "5.1巴厘岛亲子游之酒店🏨",
+          "author": "似陈相识",
+          "dateText": "05-06",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "澳门": {
+      "city": "澳门",
+      "target": 4,
+      "status": "insufficient",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "澳门 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "6ab503d8000000000a0231de",
+          "title": "🤰24w ｜澳门亲子游plog🇲🇴",
+          "author": "妮妮ni",
+          "dateText": "编辑于 09-24",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "695f1f0a000000000d00bf9d",
+          "title": "澳门实在太适合遛娃了——酒店篇",
+          "author": "称心同学",
+          "dateText": "01-08",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6b277404000000001003f44d",
+          "title": "‼️带娃去澳门，酒店真的别乱选！",
+          "author": "是布丁丁和果冻冻呀",
+          "dateText": "编辑于 2天前 广东",
+          "eligible": false,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "天津": {
+      "city": "天津",
+      "target": 3,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "天津 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 3,
+          "hotels": 1
+        }
+      ],
+      "debug": [
+        {
+          "id": "6b127cd2000000002501f17d",
+          "title": "🏨 天津海河假日酒店入住体验｜位置绝佳",
+          "author": "奇书异谈",
+          "dateText": "12-04 北京",
+          "eligible": false,
+          "hotel": "TSNCR",
+          "official": false
+        },
+        {
+          "id": "68ea60fb0000000007000e8b",
+          "title": "天津滨海No.1 🏨于家堡洲际👈京郊亲子自驾",
+          "author": "夏小小仙桃🍑",
+          "date": "2025-10-11",
+          "hotel": "TSNHA",
+          "scope": true,
+          "highlights": 3,
+          "cautions": 0
+        },
+        {
+          "id": "6a5f5e77000000001c011cd0",
+          "title": "天津于家堡洲际酒店遛娃",
+          "author": "我与公废柴的日常",
+          "date": "2026-07-21",
+          "hotel": "TSNHA",
+          "scope": true,
+          "highlights": 1,
+          "cautions": 0
+        }
+      ],
+      "hotels": [
+        {
+          "id": "TSNHA",
+          "name": "天津于家堡洲际酒店及行政公寓",
+          "brand": "洲际",
+          "score": 76,
+          "noteCount": 2,
+          "newestDate": "2026-07-21",
+          "highlights": [
+            "天津于家堡洲际酒店遛娃",
+            "天津滨海No.1 🏨于家堡洲际👈京郊亲子自驾",
+            "酒店诉求：亲子友好、室内可玩、人少景观好、靠海可玩沙",
+            "其中，我关注的亲子部分："
+          ],
+          "cautions": [],
+          "facilities": [
+            "pool",
+            "room",
+            "beach"
+          ],
+          "facilityLabels": [
+            "儿童戏水/泳池",
+            "亲子房/儿童用品",
+            "沙滩/赶海"
+          ],
+          "notes": [
+            {
+              "id": "6a5f5e77000000001c011cd0",
+              "title": "天津于家堡洲际酒店遛娃",
+              "author": "我与公废柴的日常",
+              "date": "2026-07-21",
+              "url": "https://www.xiaohongshu.com/explore/6a5f5e77000000001c011cd0",
+              "likes": "3",
+              "highlights": [
+                "天津于家堡洲际酒店遛娃"
+              ],
+              "cautions": [],
+              "facilities": [
+                "pool"
+              ]
+            },
+            {
+              "id": "68ea60fb0000000007000e8b",
+              "title": "天津滨海No.1 🏨于家堡洲际👈京郊亲子自驾",
+              "author": "夏小小仙桃🍑",
+              "date": "2025-10-11",
+              "url": "https://www.xiaohongshu.com/explore/68ea60fb0000000007000e8b",
+              "likes": "4",
+              "highlights": [
+                "天津滨海No.1 🏨于家堡洲际👈京郊亲子自驾",
+                "酒店诉求：亲子友好、室内可玩、人少景观好、靠海可玩沙",
+                "其中，我关注的亲子部分："
+              ],
+              "cautions": [],
+              "facilities": [
+                "room",
+                "pool",
+                "beach"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "大连": {
+      "city": "大连",
+      "target": 3,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "大连 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 3,
+          "hotels": 1
+        }
+      ],
+      "debug": [
+        {
+          "id": "69e6055c000000001a0312a7",
+          "title": "大连中远海运洲际酒店儿童主题单卧套",
+          "author": "周末不在家",
+          "date": "2026-04-20",
+          "hotel": "DLCHA",
+          "scope": true,
+          "highlights": 1,
+          "cautions": 0
+        },
+        {
+          "id": "6a9699e8000000001102215c",
+          "title": "大连中远海运洲际酒店｜Room Tour真实亲子测",
+          "author": "元宝宝哈",
+          "date": "2026-09-01",
+          "hotel": "DLCHA",
+          "scope": true,
+          "highlights": 3,
+          "cautions": 0
+        },
+        {
+          "id": "6abcc76a000000000a023b69",
+          "title": "记录下中秋节的大连亲子三日游",
+          "author": "阳花儿",
+          "dateText": "09-30",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": [
+        {
+          "id": "DLCHA",
+          "name": "大连中远海运洲际酒店",
+          "brand": "洲际",
+          "score": 76,
+          "noteCount": 2,
+          "newestDate": "2026-09-01",
+          "highlights": [
+            "大连中远海运洲际酒店｜Room Tour真实亲子测",
+            "▪️亲子硬件很贴心：儿童踩脚凳、儿童马桶圈、独立儿童洗护，卫生间带娃很省心",
+            "❌槽点（亲子家庭必看）",
+            "大连中远海运洲际酒店儿童主题单卧套"
+          ],
+          "cautions": [],
+          "facilities": [
+            "kidsClub",
+            "room",
+            "pool"
+          ],
+          "facilityLabels": [
+            "儿童乐园/活动",
+            "亲子房/儿童用品",
+            "儿童戏水/泳池"
+          ],
+          "notes": [
+            {
+              "id": "6a9699e8000000001102215c",
+              "title": "大连中远海运洲际酒店｜Room Tour真实亲子测",
+              "author": "元宝宝哈",
+              "date": "2026-09-01",
+              "url": "https://www.xiaohongshu.com/explore/6a9699e8000000001102215c",
+              "likes": "4",
+              "highlights": [
+                "大连中远海运洲际酒店｜Room Tour真实亲子测",
+                "▪️亲子硬件很贴心：儿童踩脚凳、儿童马桶圈、独立儿童洗护，卫生间带娃很省心",
+                "❌槽点（亲子家庭必看）"
+              ],
+              "cautions": [],
+              "facilities": [
+                "kidsClub",
+                "room",
+                "pool"
+              ]
+            },
+            {
+              "id": "69e6055c000000001a0312a7",
+              "title": "大连中远海运洲际酒店儿童主题单卧套",
+              "author": "周末不在家",
+              "date": "2026-04-20",
+              "url": "https://www.xiaohongshu.com/explore/69e6055c000000001a0312a7",
+              "likes": "1",
+              "highlights": [
+                "大连中远海运洲际酒店儿童主题单卧套"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
+    },
+    "宁波": {
+      "city": "宁波",
+      "target": 3,
+      "status": "complete",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "宁波 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 3,
+          "hotels": 3
+        }
+      ],
+      "debug": [
+        {
+          "id": "69c84cf50000000022029d3f",
+          "title": "宁波东钱湖voco入住体验",
+          "author": "Balle🌸",
+          "date": "2026-03-29",
+          "hotel": "NGBDO",
+          "scope": true,
+          "highlights": 3,
+          "cautions": 0
+        },
+        {
+          "id": "69704512000000001a01f658",
+          "title": "宁波文创港英迪格测评",
+          "author": "pjnnnnn",
+          "date": "2026-01-21",
+          "hotel": "NGBRV",
+          "scope": true,
+          "highlights": 3,
+          "cautions": 1
+        },
+        {
+          "id": "6a04f92e000000003601f1fb",
+          "title": "IHG酒店测评-宁波凯洲皇冠假日酒店（28/100）",
+          "author": "K D",
+          "date": "2026-05-14",
+          "hotel": "NGBHR",
+          "scope": true,
+          "highlights": 1,
+          "cautions": 0
+        }
+      ],
+      "hotels": [
+        {
+          "id": "NGBRV",
+          "name": "宁波文创港英迪格酒店",
+          "brand": "英迪格",
+          "score": 44,
+          "noteCount": 1,
+          "newestDate": "2026-01-21",
+          "highlights": [
+            "刚刚过去的假期，我带小朋友一起打卡了宁波野生动物园，并顺势入住了IHG集团在宁波新开的文创港英迪格酒店",
+            "入住前，我曾联系酒店提及这次旅程是为了给孩子庆祝生日",
+            "带孩子外出不便，我们选择了酒店内的中餐厅，结果意外地满意——菜品口味在线，孩子也吃得很开心"
+          ],
+          "cautions": [
+            "儿童俱乐部空间较小，仅有少量玩具和图书，且无人看管，实际可玩性不高"
+          ],
+          "facilities": [
+            "kidsClub"
+          ],
+          "facilityLabels": [
+            "儿童乐园/活动"
+          ],
+          "notes": [
+            {
+              "id": "69704512000000001a01f658",
+              "title": "宁波文创港英迪格测评",
+              "author": "pjnnnnn",
+              "date": "2026-01-21",
+              "url": "https://www.xiaohongshu.com/explore/69704512000000001a01f658",
+              "likes": "37",
+              "highlights": [
+                "刚刚过去的假期，我带小朋友一起打卡了宁波野生动物园，并顺势入住了IHG集团在宁波新开的文创港英迪格酒店",
+                "入住前，我曾联系酒店提及这次旅程是为了给孩子庆祝生日",
+                "带孩子外出不便，我们选择了酒店内的中餐厅，结果意外地满意——菜品口味在线，孩子也吃得很开心"
+              ],
+              "cautions": [
+                "儿童俱乐部空间较小，仅有少量玩具和图书，且无人看管，实际可玩性不高"
+              ],
+              "facilities": [
+                "kidsClub"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "NGBHR",
+          "name": "宁波凯洲皇冠假日酒店",
+          "brand": "皇冠假日",
+          "score": 38,
+          "noteCount": 1,
+          "newestDate": "2026-05-14",
+          "highlights": [
+            "房间洗护是皇冠的老朋友了，antipodes，新西兰的牌子，味道个人很喜欢这个味道，吹风机莱芬，但注意的是浴室的地砖如若穿酒店的拖鞋会非常容易滑还是在没水的情况下，如有老人小孩一定要小心"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "6a04f92e000000003601f1fb",
+              "title": "IHG酒店测评-宁波凯洲皇冠假日酒店（28/100）",
+              "author": "K D",
+              "date": "2026-05-14",
+              "url": "https://www.xiaohongshu.com/explore/6a04f92e000000003601f1fb",
+              "likes": "12",
+              "highlights": [
+                "房间洗护是皇冠的老朋友了，antipodes，新西兰的牌子，味道个人很喜欢这个味道，吹风机莱芬，但注意的是浴室的地砖如若穿酒店的拖鞋会非常容易滑还是在没水的情况下，如有老人小孩一定要小心"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        },
+        {
+          "id": "NGBDO",
+          "name": "宁波东钱湖voco酒店",
+          "brand": "voco",
+          "score": 38,
+          "noteCount": 1,
+          "newestDate": "2026-03-29",
+          "highlights": [
+            "本次出行无任何景点和打卡点，选了亲子酒店满足遛娃需求",
+            "酒店位置绝佳依山傍水，有一片属于自己的山头和松博园，酒店是由好几栋独立的庭院组成，在主楼办理好入住，凭房卡可以免费进出松博园，因为带着小朋友又是淡季出游，直接就升级了房型，很贴心的安排在了淘气堡和巨人部落附近",
+            "巨人部落：是个户外游乐场，游乐设施很齐全，户外遛娃很足够了"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "69c84cf50000000022029d3f",
+              "title": "宁波东钱湖voco入住体验",
+              "author": "Balle🌸",
+              "date": "2026-03-29",
+              "url": "https://www.xiaohongshu.com/explore/69c84cf50000000022029d3f",
+              "likes": "10",
+              "highlights": [
+                "本次出行无任何景点和打卡点，选了亲子酒店满足遛娃需求",
+                "酒店位置绝佳依山傍水，有一片属于自己的山头和松博园，酒店是由好几栋独立的庭院组成，在主楼办理好入住，凭房卡可以免费进出松博园，因为带着小朋友又是淡季出游，直接就升级了房型，很贴心的安排在了淘气堡和巨人部落附近",
+                "巨人部落：是个户外游乐场，游乐设施很齐全，户外遛娃很足够了"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
+    },
+    "无锡": {
+      "city": "无锡",
+      "target": 3,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "无锡 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 3,
+          "hotels": 2
+        }
+      ],
+      "debug": [
+        {
+          "id": "69e4dbde000000001a02bd61",
+          "title": "【遛娃】无锡君来洲际2026.04.18",
+          "author": "SalaFeng",
+          "date": "2026-04-19",
+          "hotel": "WUXHA",
+          "scope": true,
+          "highlights": 3,
+          "cautions": 0
+        },
+        {
+          "id": "69e1fd08000000002202b1bc",
+          "title": "遛娃日记📔无锡太湖新城英迪格酒店🏨",
+          "author": "爱吃蓝莓的芝士",
+          "date": "2026-04-17",
+          "hotel": "WUXGO",
+          "scope": true,
+          "highlights": 3,
+          "cautions": 2
+        },
+        {
+          "id": "6a6a1b7b000000000503bd56",
+          "title": "无锡新城洲际入住体验",
+          "author": "小八",
+          "date": "2026-08-31",
+          "hotel": "WUXTA",
+          "scope": true,
+          "highlights": 0,
+          "cautions": 0
+        }
+      ],
+      "hotels": [
+        {
+          "id": "WUXGO",
+          "name": "无锡太湖新城英迪格酒店",
+          "brand": "英迪格",
+          "score": 44,
+          "noteCount": 1,
+          "newestDate": "2026-04-17",
+          "highlights": [
+            "遛娃日记📔无锡太湖新城英迪格酒店🏨",
+            "清明节带娃去无锡玩，感觉市区人会很多",
+            "虽然不是市区，但是旁边很多湿地公园，带娃逛逛还是很舒服的"
+          ],
+          "cautions": [
+            "先总结：这是篇带娃住酒店🏨的避雷贴❌",
+            "带娃真心不推荐，如果真的要住附近可以直接去隔壁洲际，价格相差不大"
+          ],
+          "facilities": [
+            "pool"
+          ],
+          "facilityLabels": [
+            "儿童戏水/泳池"
+          ],
+          "notes": [
+            {
+              "id": "69e1fd08000000002202b1bc",
+              "title": "遛娃日记📔无锡太湖新城英迪格酒店🏨",
+              "author": "爱吃蓝莓的芝士",
+              "date": "2026-04-17",
+              "url": "https://www.xiaohongshu.com/explore/69e1fd08000000002202b1bc",
+              "likes": "3",
+              "highlights": [
+                "遛娃日记📔无锡太湖新城英迪格酒店🏨",
+                "清明节带娃去无锡玩，感觉市区人会很多",
+                "虽然不是市区，但是旁边很多湿地公园，带娃逛逛还是很舒服的"
+              ],
+              "cautions": [
+                "先总结：这是篇带娃住酒店🏨的避雷贴❌",
+                "带娃真心不推荐，如果真的要住附近可以直接去隔壁洲际，价格相差不大"
+              ],
+              "facilities": [
+                "pool"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WUXHA",
+          "name": "无锡君来洲际酒店",
+          "brand": "洲际",
+          "score": 42,
+          "noteCount": 1,
+          "newestDate": "2026-04-19",
+          "highlights": [
+            "【遛娃】无锡君来洲际2026.04.18",
+            "13月龄 第一次体验高铁 苏州站出发15min到达无锡",
+            "酒店提供床围栏，但围栏太短好在可以足量提供"
+          ],
+          "cautions": [],
+          "facilities": [
+            "room"
+          ],
+          "facilityLabels": [
+            "亲子房/儿童用品"
+          ],
+          "notes": [
+            {
+              "id": "69e4dbde000000001a02bd61",
+              "title": "【遛娃】无锡君来洲际2026.04.18",
+              "author": "SalaFeng",
+              "date": "2026-04-19",
+              "url": "https://www.xiaohongshu.com/explore/69e4dbde000000001a02bd61",
+              "likes": "5",
+              "highlights": [
+                "【遛娃】无锡君来洲际2026.04.18",
+                "13月龄 第一次体验高铁 苏州站出发15min到达无锡",
+                "酒店提供床围栏，但围栏太短好在可以足量提供"
+              ],
+              "cautions": [],
+              "facilities": [
+                "room"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "台北": {
+      "city": "台北",
+      "target": 3,
+      "status": "insufficient",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "台北 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "69c8eec9000000002301dcd2",
+          "title": "台北亲子酒店推荐｜质感满分THE TANGO",
+          "author": "小熊惟妮🐻",
+          "dateText": "编辑于 03-30",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6ad0772a000000001b0210e1",
+          "title": "台湾plog｜意外订了个亲子友好酒店 😆",
+          "author": "疆哥台妹",
+          "dateText": "10-15",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6b00260e0000000024030c22",
+          "title": "🎀台北5天4晚带2岁娃亲子游实用攻略",
+          "author": "夏橙橙",
+          "dateText": "编辑于 11-20",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "首尔": {
+      "city": "首尔",
+      "target": 4,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "首尔 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 1
+        }
+      ],
+      "debug": [
+        {
+          "id": "6afc45ed000000000f03bc30",
+          "title": "🇰🇷 首尔帕纳斯洲际酒店|亲子两天一夜",
+          "author": "졔姐姐",
+          "date": "2026-11-17",
+          "hotel": "SEOHA",
+          "scope": true,
+          "highlights": 3,
+          "cautions": 0
+        },
+        {
+          "id": "6a7af2b70000000005029175",
+          "title": "暑期亲子游 韩国首尔洲际八天七晚",
+          "author": "crystalchacha",
+          "dateText": "编辑于 08-11",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6aacb2460000000029012afd",
+          "title": "🇰🇷首尔亲子游｜拖延好久的走心攻略",
+          "author": "茜茜公主在美国",
+          "date": "2026-09-18",
+          "hotel": "SEOHA",
+          "scope": true,
+          "highlights": 1,
+          "cautions": 0
+        }
+      ],
+      "hotels": [
+        {
+          "id": "SEOHA",
+          "name": "首尔帕纳斯洲际大酒店",
+          "brand": "洲际",
+          "score": 76,
+          "noteCount": 2,
+          "newestDate": "2026-11-17",
+          "highlights": [
+            "🇰🇷 首尔帕纳斯洲际酒店|亲子两天一夜",
+            "因为宝宝已经能走能玩了，",
+            "- 婴儿用品租借： 婴儿床、婴儿浴盆、床围栏、儿童餐椅（免费）",
+            "🇰🇷首尔亲子游｜拖延好久的走心攻略"
+          ],
+          "cautions": [],
+          "facilities": [
+            "room",
+            "meal"
+          ],
+          "facilityLabels": [
+            "亲子房/儿童用品",
+            "儿童餐食"
+          ],
+          "notes": [
+            {
+              "id": "6afc45ed000000000f03bc30",
+              "title": "🇰🇷 首尔帕纳斯洲际酒店|亲子两天一夜",
+              "author": "졔姐姐",
+              "date": "2026-11-17",
+              "url": "https://www.xiaohongshu.com/explore/6afc45ed000000000f03bc30",
+              "likes": "3",
+              "highlights": [
+                "🇰🇷 首尔帕纳斯洲际酒店|亲子两天一夜",
+                "因为宝宝已经能走能玩了，",
+                "- 婴儿用品租借： 婴儿床、婴儿浴盆、床围栏、儿童餐椅（免费）"
+              ],
+              "cautions": [],
+              "facilities": [
+                "room",
+                "meal"
+              ]
+            },
+            {
+              "id": "6aacb2460000000029012afd",
+              "title": "🇰🇷首尔亲子游｜拖延好久的走心攻略",
+              "author": "茜茜公主在美国",
+              "date": "2026-09-18",
+              "url": "https://www.xiaohongshu.com/explore/6aacb2460000000029012afd",
+              "likes": "13",
+              "highlights": [
+                "🇰🇷首尔亲子游｜拖延好久的走心攻略"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
+    },
+    "京都": {
+      "city": "京都",
+      "target": 4,
+      "status": "insufficient",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "京都 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "6b0d1d430000000019030f56",
+          "title": "👶🏻宝宝人生第一次入住的hotel",
+          "author": "太一大企鹅",
+          "dateText": "11-30 日本",
+          "eligible": false,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6975e104000000000903b6c9",
+          "title": "🇯🇵关西七天亲子游",
+          "author": "是张天呐呀🥕",
+          "dateText": "01-25",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "686bccfa0000000015023a75",
+          "title": "京都好自然酒店|亲子避雷&种草指南",
+          "author": "路易哥＆大眼弟的欢乐屋",
+          "dateText": "编辑于 2025-12-12",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "吉隆坡": {
+      "city": "吉隆坡",
+      "target": 4,
+      "status": "insufficient",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "吉隆坡 洲际旗下 亲子酒店",
+          "cardsSeen": 27,
+          "opened": 3,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "6917210f000000000501144d",
+          "title": "吉隆坡洲际酒店入住体验",
+          "author": "携手同游人间",
+          "date": "2025-11-23",
+          "hotel": "KULHA",
+          "scope": true,
+          "highlights": 0,
+          "cautions": 0
+        },
+        {
+          "id": "6ac8c6ab00000000120359c8",
+          "title": "马来西亚7天亲子游",
+          "author": "🧀",
+          "dateText": "编辑于 10-10",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6a83f55400000000280052f2",
+          "title": "吉隆坡亲子游看这篇 说点儿不一样的",
+          "author": "汽水鱼",
+          "dateText": "编辑于 08-18",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "伦敦": {
+      "city": "伦敦",
+      "target": 4,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "伦敦 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 3,
+          "hotels": 1
+        }
+      ],
+      "debug": [
+        {
+          "id": "688443f4000000001100269a",
+          "title": "英国+伊斯坦布尔带娃旅行酒店分享（一）",
+          "author": "pi 也",
+          "date": "2025-08-03",
+          "hotel": "LONIC",
+          "scope": true,
+          "highlights": 1,
+          "cautions": 0
+        },
+        {
+          "id": "68a5117e000000001b0348dd",
+          "title": "英国亲子自由行-住宿篇",
+          "author": "carmen",
+          "dateText": "编辑于 2025-08-20",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6b0ce0f70000000001031400",
+          "title": "伦敦六天五夜带娃旅游",
+          "author": "Noprobllama",
+          "dateText": "编辑于 11-30 美国",
+          "eligible": false,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": [
+        {
+          "id": "LONIC",
+          "name": "伦敦 - O2",
+          "brand": "",
+          "score": 33,
+          "noteCount": 1,
+          "newestDate": "2025-08-03",
+          "highlights": [
+            "英国+伊斯坦布尔带娃旅行酒店分享（一）"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "688443f4000000001100269a",
+              "title": "英国+伊斯坦布尔带娃旅行酒店分享（一）",
+              "author": "pi 也",
+              "date": "2025-08-03",
+              "url": "https://www.xiaohongshu.com/explore/688443f4000000001100269a",
+              "likes": "3",
+              "highlights": [
+                "英国+伊斯坦布尔带娃旅行酒店分享（一）"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
+    },
+    "巴黎": {
+      "city": "巴黎",
+      "target": 4,
+      "status": "insufficient",
+      "opened": 2,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "巴黎 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 2,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "67d86dff000000001201da99",
+          "title": "巴黎最推荐的两家酒店，也适合亲子",
+          "author": "Wei1110",
+          "dateText": "编辑于 2025-03-18",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6a9e5600000000000d024984",
+          "title": "🇫🇷巴黎亲子游饮食➕住宿➕交通",
+          "author": "^ ^",
+          "dateText": "09-07",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
+    },
+    "悉尼": {
+      "city": "悉尼",
+      "target": 4,
+      "status": "partial",
+      "opened": 3,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "悉尼 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 3,
+          "hotels": 1
+        }
+      ],
+      "debug": [
+        {
+          "id": "6ad32e1b000000001b02148d",
+          "title": "悉尼洲际酒店入住体验(刘姥姥进大观园版)",
+          "author": "可以每天都吃蛋挞吗",
+          "date": "2026-10-17",
+          "hotel": "SYDHA",
+          "scope": true,
+          "highlights": 0,
+          "cautions": 0
+        },
+        {
+          "id": "68d56741000000001302a631",
+          "title": "二刷澳洲——亲子游心头好_1",
+          "author": "VICTFF",
+          "date": "2025-09-26",
+          "hotel": "SYDHA",
+          "scope": true,
+          "highlights": 2,
+          "cautions": 0
+        },
+        {
+          "id": "699d2096000000001d013a7f",
+          "title": "澳大利亚春节全家旅行（住宿交通篇）",
+          "author": "爱吃榴莲的皮皮虾",
+          "dateText": "02-24",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": [
+        {
+          "id": "SYDHA",
+          "name": "悉尼洲际酒店",
+          "brand": "洲际",
+          "score": 33,
+          "noteCount": 1,
+          "newestDate": "2025-09-26",
+          "highlights": [
+            "二刷澳洲——亲子游心头好_1",
+            "从机场轻轨快线到达市区，带着小朋友为了出行方便，果断选了洲际酒店，下车步行可达，离悉尼歌剧院也超级近，步行可达"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "68d56741000000001302a631",
+              "title": "二刷澳洲——亲子游心头好_1",
+              "author": "VICTFF",
+              "date": "2025-09-26",
+              "url": "https://www.xiaohongshu.com/explore/68d56741000000001302a631",
+              "likes": "298",
+              "highlights": [
+                "二刷澳洲——亲子游心头好_1",
+                "从机场轻轨快线到达市区，带着小朋友为了出行方便，果断选了洲际酒店，下车步行可达，离悉尼歌剧院也超级近，步行可达"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
+    },
+    "纽约": {
+      "city": "纽约",
+      "target": 4,
+      "status": "insufficient",
+      "opened": 2,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "纽约 洲际旗下 亲子酒店",
+          "cardsSeen": 28,
+          "opened": 2,
+          "hotels": 0
+        }
+      ],
+      "debug": [
+        {
+          "id": "6866e964000000002203140f",
+          "title": "✨美东亲子+爸妈旅行酒店篇 ｜New York",
+          "author": "茜茜&涵涵",
+          "dateText": "编辑于 2025-07-04",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        },
+        {
+          "id": "6a125a590000000013020400",
+          "title": "带娃去纽约其实可以不住纽约🗽🌃",
+          "author": "立夏在拍生活📷",
+          "dateText": "编辑于 05-24",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": []
     }
   }
 }
