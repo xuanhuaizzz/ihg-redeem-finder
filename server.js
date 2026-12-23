@@ -4,7 +4,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs'
 import { resolve, extname } from 'node:path'
 import { networkInterfaces } from 'node:os'
 import { cities, today, datesOf, addDays } from './src/shared.js'
-import { lookup, cached } from './cache.js'
+import { lookup, lookupHotel, cached } from './cache.js'
 
 const root = resolve('dist')
 const port = Number(process.env.PORT || 4173)
@@ -77,6 +77,15 @@ const server = createServer(async (req, res) => {
         !datesOf(date.slice(0, 7)).includes(date)
       )
         return send({ error: '请检查城市和日期' }, 400)
+      if (pathname === '/api/hotel') {
+        const code = String(q.get('code') || '').toUpperCase()
+        if (!/^[A-Z0-9]{5}$/.test(code))
+          return send({ error: '请检查酒店代码' }, 400)
+        const hotel = await lookupHotel(city, date, code)
+        return hotel
+          ? send(hotel)
+          : send({ error: '官网酒店目录中未找到该酒店' }, 404)
+      }
       if (pathname === '/api/month') {
         const entries = {}
         for (const d of datesOf(date.slice(0, 7))) {

@@ -292,6 +292,235 @@ main.wrap {
   padding: 0;
   cursor: pointer;
 }
+.dateControl {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.dateTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+.dateTrigger > span {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.dateTrigger small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.dateTriggerValue {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.dateTrigger b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.dateLunar {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #f0f4f6;
+  color: #687e8d;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.dateLunar.holiday {
+  background: #fff0e5;
+  color: #b74719;
+  font-weight: 800;
+}
+.dateTrigger[aria-expanded='true'] .dateLunar:not(.holiday) {
+  background: #fff3ec;
+  color: #bd5225;
+}
+.dateTrigger > svg {
+  flex: none;
+  color: #718594;
+}
+.dateTrigger:hover b,
+.dateTrigger[aria-expanded='true'] b {
+  color: var(--orange);
+}
+.dateCalendar {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 0;
+  z-index: 30;
+  width: min(370px, calc(100vw - 28px));
+  padding: 17px;
+  border: 1px solid #dfe7eb;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 20px 55px #15334a33;
+}
+.dateControl.compare .dateCalendar,
+.dateControl.mapEnd .dateCalendar {
+  right: 0;
+  left: auto;
+}
+.dateCalHead {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+.dateCalHead strong {
+  text-align: center;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 720;
+}
+.dateCalHead button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: #f3f6f8;
+  color: #405d71;
+}
+.dateCalHead button:hover:not(:disabled) {
+  background: #fff0e7;
+  color: var(--orange);
+}
+.dateCalWeek,
+.dateCalGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.dateCalWeek {
+  margin-bottom: 6px;
+  color: #81919b;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: center;
+}
+.dateCalGrid > span {
+  min-height: 48px;
+}
+.dateCalDay {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-height: 48px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #304f64;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dateCalLunar {
+  max-width: 100%;
+  color: #8a99a3;
+  font-size: 8px;
+  font-weight: 550;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.dateCalDay.holiday .dateCalLunar {
+  color: #c55022;
+  font-weight: 800;
+}
+.dateCalDay:hover:not(:disabled) .dateCalLunar {
+  color: var(--orange);
+}
+.dateCalDay.selected .dateCalLunar {
+  color: #fff;
+}
+.dateCalDay:disabled .dateCalLunar {
+  color: #cbd2d7;
+}
+.dateCalDay:hover:not(:disabled) {
+  border-color: #f5c3aa;
+  background: #fff4ed;
+  color: var(--orange);
+}
+.dateCalDay.today:after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #eb6b32;
+}
+.dateCalDay.selected {
+  border-color: #e85c25;
+  background: #ea612a;
+  color: #fff;
+  box-shadow: 0 3px 9px #e85c2540;
+}
+.dateCalDay.selected.today:after {
+  background: #fff;
+}
+.dateCalDay:disabled {
+  color: #c6cfd5;
+  opacity: 1;
+}
+.dateCalDay .specialPill {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-size: 8px;
+  line-height: 13px;
+  font-style: normal;
+}
+.dateCalFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid #edf1f3;
+  color: #7d8e99;
+  font-size: 11px;
+}
+.dateCalFoot button {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #fff1e8;
+  color: #bd5225;
+  font-size: 11px;
+  font-weight: 700;
+}
+.dateCalFoot button:hover:not(:disabled) {
+  background: #ffe4d5;
+}
+.datePickCustom > svg {
+  color: #294d65;
+}
+.datePickCustom .dateControl {
+  align-self: stretch;
+}
+.datePickCustom .dateTrigger {
+  height: 100%;
+}
 .action {
   border-radius: 10px;
   background: var(--navy);
@@ -767,10 +996,6 @@ main.wrap {
   padding: 2px 28px;
   border-left: 1px solid var(--line);
 }
-.mapDate span {
-  display: grid;
-  gap: 5px;
-}
 .mapDate b {
   font-size: 16px;
   font-weight: 600;
@@ -780,6 +1005,61 @@ main.wrap {
   display: grid;
   min-width: 0;
   gap: 6px;
+}
+.mapDateContent > .dateControl {
+  min-width: 190px;
+}
+.mapDayPicker {
+  display: flex;
+  align-items: end;
+  gap: 9px;
+  min-width: 0;
+}
+.mapDayPicker > .dateControl {
+  min-width: 150px;
+}
+.mapDayShortcuts {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.mapDayStep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 34px;
+  padding: 0 7px;
+  border: 1px solid #dce5e8;
+  border-radius: 8px;
+  background: #fbfcfc;
+  color: #31556c;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mapDayStep:hover:not(:disabled) {
+  border-color: #f2b79b;
+  background: #fff3ec;
+  color: var(--orange);
+}
+.mapDateContent .dateTrigger {
+  gap: 14px;
+}
+.mapRangeDates .dateControl {
+  min-width: 128px;
+}
+.mapRangeDates .dateTrigger {
+  padding: 5px 8px;
+  border: 1px solid #dce5e8;
+  border-radius: 8px;
+  background: #fbfcfc;
+}
+.mapRangeDates .dateTrigger small {
+  font-size: 10px;
+}
+.mapRangeDates .dateTrigger b {
+  font-size: 13px;
 }
 .mapModeSwitch {
   display: inline-flex;
@@ -1027,6 +1307,15 @@ main.wrap {
   border-radius: 12px;
   background: #fbfcfc;
 }
+.mapListHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mapListHead > div {
+  min-width: 0;
+}
 .mapHotelList h3 {
   font-size: 16px;
 }
@@ -1034,11 +1323,38 @@ main.wrap {
   margin: 5px 0 12px;
   font-size: 12px;
 }
-.mapHotelList > div {
+.mapSortButton {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid #ffd3bd;
+  border-radius: 999px;
+  background: #fff2e9;
+  color: #c24d1b;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.mapSortButton em {
+  font-size: 12px;
+  font-style: normal;
+}
+.mapSortButton:hover {
+  background: #ffe6d6;
+}
+.mapSortButton.descending {
+  border-color: #c7e6dc;
+  background: #eaf6f2;
+  color: #08745d;
+}
+.mapHotelRows {
   display: grid;
   gap: 5px;
 }
-.mapHotelList > div > button {
+.mapHotelRows > button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1048,12 +1364,12 @@ main.wrap {
   border-radius: 8px;
   text-align: left;
 }
-.mapHotelList > div > button:hover,
-.mapHotelList > div > button.chosen {
+.mapHotelRows > button:hover,
+.mapHotelRows > button.chosen {
   background: #fff2eb;
   color: var(--orange);
 }
-.mapHotelList > div > button > span {
+.mapHotelRows > button > span {
   display: grid;
   min-width: 0;
   gap: 3px;
@@ -1189,12 +1505,12 @@ main.wrap {
 }
 .day {
   position: relative;
-  min-height: 74px;
+  min-height: 90px;
   text-align: left;
   padding: 10px 11px 11px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 4px;
   justify-content: space-between;
   align-items: flex-start;
   border-radius: 10px;
@@ -1222,6 +1538,20 @@ main.wrap {
 .day small {
   font-size: 13px;
 }
+.day .lunarDay {
+  max-width: 100%;
+  color: #82919c;
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.day.holiday .lunarDay {
+  color: #c64f20;
+  font-weight: 750;
+}
 .day:hover:not(:disabled) {
   box-shadow: 0 0 0 1px var(--orange);
 }
@@ -1232,6 +1562,10 @@ main.wrap {
 }
 .day.none * {
   color: #92a0ab;
+}
+.day.disabled .lunarDay,
+.day.none .lunarDay {
+  color: #a6b2ba;
 }
 .day.empty small {
   color: #8c9ca9;
@@ -1244,6 +1578,9 @@ main.wrap {
 .day.low span {
   color: #297764;
 }
+.day.low .lunarDay {
+  color: #377a6c;
+}
 .day.best {
   background: #087f6a;
   color: white;
@@ -1251,6 +1588,12 @@ main.wrap {
 }
 .day.best span {
   color: white;
+}
+.day.best .lunarDay {
+  color: #d8f4ed;
+}
+.day.best.holiday .lunarDay {
+  color: #fff;
 }
 .day.selected {
   outline: 2px solid #fb702f;
@@ -1355,11 +1698,31 @@ aside {
 .staydates small {
   margin-left: auto;
 }
+.lunarStayLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -11px 0 15px;
+}
+.lunarStayLine span {
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #f2f6f8;
+  color: #586f7f;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.lunarStayLine span.holiday-lunar {
+  background: #fff0e5;
+  color: #b74719;
+  font-weight: 750;
+}
 .dayNotice {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: -9px 0 15px;
+  margin: 0 0 15px;
   padding: 8px 10px;
   border-radius: 9px;
   font-size: 13px;
@@ -1580,6 +1943,196 @@ aside {
 }
 .modal .icon {
   float: right;
+}
+.hotelIntroCard {
+  width: min(760px, 100%);
+  max-width: 760px;
+  padding: 0;
+  overflow: auto;
+  border-radius: 19px;
+}
+.hotelIntroClose {
+  position: sticky;
+  top: 16px;
+  z-index: 3;
+  float: right;
+  margin: 16px 16px 0 0;
+  background: #fffffff0;
+  box-shadow: 0 3px 10px #173a4d24;
+}
+.introTop {
+  padding: 30px 34px 22px;
+  background:
+    linear-gradient(135deg, #edf6f8 0%, #fff8f2 62%, #fff 100%);
+  border-bottom: 1px solid #e6edf0;
+}
+.introKicker {
+  color: #b64d1e;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.1px;
+}
+.introTop h2 {
+  margin: 6px 0 10px;
+  padding-right: 40px;
+  font-size: 27px;
+  line-height: 1.3;
+}
+.introMetaPills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.introMetaPills span,
+.introMetaPills em {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #ffffffe6;
+  color: #536c7c;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 650;
+}
+.introMetaPills em {
+  background: #fff0e5;
+  color: #b54b1b;
+}
+.introBody {
+  display: grid;
+  gap: 19px;
+  padding: 22px 34px 24px;
+}
+.introFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.introFacts > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #e6edf0;
+  border-radius: 10px;
+  background: #fafcfd;
+}
+.introFacts svg {
+  margin-top: 2px;
+  color: #3a657b;
+}
+.introFacts span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.introFacts small {
+  font-size: 10px;
+}
+.introFacts b {
+  color: #2d4e64;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.introDescription {
+  display: grid;
+  gap: 10px;
+  color: #4f6575;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.introDescription p {
+  margin: 0;
+  color: inherit;
+  line-height: inherit;
+}
+.introMuted {
+  padding: 13px 14px;
+  border-radius: 9px;
+  background: #f4f7f8;
+  color: #70818d;
+  font-size: 12px;
+}
+.introSection {
+  display: grid;
+  gap: 9px;
+  padding-top: 2px;
+}
+.introSection h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.introChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.introChips span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eaf6f2;
+  color: #176d60;
+  font-size: 11px;
+  font-weight: 600;
+}
+.introSection p {
+  margin: 0;
+  color: #5c7080;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.introSection p b {
+  display: inline-block;
+  min-width: 46px;
+  color: #304f64;
+}
+.introLoading,
+.introError {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  padding: 46px 24px;
+  color: #657a89;
+  font-size: 13px;
+  text-align: center;
+}
+.introError .action {
+  width: auto;
+  min-height: 40px;
+  padding: 0 18px;
+}
+.introFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 34px 20px;
+  border-top: 1px solid #e8eef1;
+  background: #fafcfd;
+}
+.introOfficialLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 9px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.introOfficialLink:hover {
+  background: #215776;
+}
+.introFooter small {
+  max-width: 390px;
+  font-size: 10px;
+  line-height: 1.55;
 }
 .modal h3 {
   font-size: 15px;
@@ -1914,9 +2467,9 @@ footer {
     font-size: 12px;
   }
   .day {
-    gap: 7px;
+    gap: 2px;
     border-radius: 7px;
-    min-height: 59px;
+    min-height: 76px;
     padding: 6px 3px;
     align-items: center;
     justify-content: center;
@@ -1930,6 +2483,9 @@ footer {
   }
   .day small {
     font-size: 11px;
+  }
+  .day .lunarDay {
+    font-size: 8px;
   }
   .day em {
     display: none;
@@ -2239,5 +2795,65 @@ footer {
   }
   .about {
     width: 22px;
+  }
+  .dateControl .dateCalendar,
+  .dateControl.compare .dateCalendar,
+  .dateControl.mapEnd .dateCalendar {
+    position: fixed;
+    top: 225px;
+    right: auto;
+    left: 50%;
+    width: min(370px, calc(100vw - 28px));
+    padding: 14px;
+    transform: translateX(-50%);
+  }
+  .dateCalGrid,
+  .dateCalWeek {
+    gap: 4px;
+  }
+  .dateCalDay,
+  .dateCalGrid > span {
+    min-height: 46px;
+  }
+  .mapRangeDates .dateControl {
+    min-width: 112px;
+  }
+  .mapDayPicker {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mapDayPicker > .dateControl {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+  .mapDayShortcuts {
+    width: 100%;
+  }
+  .mapDayStep {
+    flex: 1;
+    min-height: 32px;
+    padding-inline: 5px;
+    font-size: 10px;
+  }
+  .hotelIntroCard {
+    max-height: 92dvh;
+  }
+  .introTop,
+  .introBody,
+  .introFooter {
+    padding-inline: 18px;
+  }
+  .introTop h2 {
+    font-size: 22px;
+  }
+  .introFacts {
+    grid-template-columns: 1fr;
+  }
+  .introFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .introOfficialLink {
+    justify-content: center;
   }
 }

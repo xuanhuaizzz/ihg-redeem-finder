@@ -10,6 +10,7 @@ export const cities = {
   苏州: [31.2989, 120.5853],
   重庆: [29.563, 106.5516],
   厦门: [24.4798, 118.0894],
+  福州: [26.0745, 119.2965],
   珠海: [22.271, 113.5767],
   青岛: [36.0671, 120.3826],
   武汉: [30.5928, 114.3055],
@@ -101,6 +102,80 @@ export const shortDate = (s) =>
   +s.slice(5, 7) + '月' + Number(s.slice(-2)) + '日'
 export const label = (s) => shortDate(s) + ' 周' + '一二三四五六日'[weekday(s)]
 export const fmt = (n) => n.toLocaleString('en-US')
+const lunarCache = new Map()
+const lunarDays = [
+  '初一',
+  '初二',
+  '初三',
+  '初四',
+  '初五',
+  '初六',
+  '初七',
+  '初八',
+  '初九',
+  '初十',
+  '十一',
+  '十二',
+  '十三',
+  '十四',
+  '十五',
+  '十六',
+  '十七',
+  '十八',
+  '十九',
+  '二十',
+  '廿一',
+  '廿二',
+  '廿三',
+  '廿四',
+  '廿五',
+  '廿六',
+  '廿七',
+  '廿八',
+  '廿九',
+  '三十',
+]
+export function lunarDate(s) {
+  if (lunarCache.has(s)) return lunarCache.get(s)
+  try {
+    const date = new Date(s + 'T12:00:00+08:00')
+    const parts = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
+      timeZone: 'Asia/Shanghai',
+      month: 'long',
+      day: 'numeric',
+    }).formatToParts(date)
+    const rawMonth = parts.find((part) => part.type === 'month')?.value || ''
+    const day = Number(
+      parts.find((part) => part.type === 'day')?.value || 0,
+    )
+    if (!rawMonth || !Number.isInteger(day) || day < 1 || day > 30)
+      throw Error('未能识别农历')
+    const month =
+      rawMonth === '十一月'
+        ? '冬月'
+        : rawMonth === '十二月'
+          ? '腊月'
+          : rawMonth
+    const dayName = lunarDays[day - 1]
+    const result = {
+      month,
+      day,
+      dayName,
+      text: month + dayName,
+    }
+    lunarCache.set(s, result)
+    return result
+  } catch {
+    const fallback = {
+      month: '',
+      day: 0,
+      dayName: '',
+      text: '',
+    }
+    lunarCache.set(s, fallback)
+    return fallback
+  }
+}
 export function bookingUrl(city, date, code = '', cash = false) {
   const out = addDays(date, 1)
   const my = (s) => pad(Number(s.slice(5, 7)) - 1) + s.slice(0, 4)

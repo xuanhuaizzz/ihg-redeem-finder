@@ -7,8 +7,9 @@ import {
   weekday,
   cities,
   chinaSpecialDays,
+  lunarDate,
 } from '../src/shared.js'
-import { parseCard, parseOffers } from '../provider.js'
+import { parseCard, parseHotelIntro, parseOffers } from '../provider.js'
 const card = { id: 'SYXHA', title: 'InterContinental 三亚半山半岛洲际度假酒店' }
 test('跨年一晚的积分兑换链接保留入住信息', () => {
   const url = new URL(bookingUrl('三亚', '2026-12-31', 'SYXHA'))
@@ -26,10 +27,59 @@ test('现金查询不带积分筛选', () => {
   assert.equal(q.has('qPt'), false)
   assert.equal(q.get('qLat'), String(cities['上海'][0]))
 })
+test('福州已加入目的地及亲子榜单配置', async () => {
+  assert.deepEqual(cities['福州'], [26.0745, 119.2965])
+  const { familyCityView, familyHotelsData } = await import(
+    '../src/family-hotels.js'
+  )
+  assert.equal(familyHotelsData.cityTargets['福州'], 4)
+  const view = familyCityView('福州')
+  assert.equal(view.status, 'partial')
+  assert.equal(view.target, 4)
+  assert.equal(view.hotels.length, 3)
+  assert.deepEqual(
+    view.hotels.map((hotel) => [hotel.id, hotel.name]),
+    [
+      ['FOCEC', '福州榕发会展假日酒店'],
+      ['FOCHA', '福州世茂洲际酒店'],
+      ['FOCCP', '福州融侨皇冠假日酒店'],
+    ],
+  )
+  assert.equal(view.hotels[0].noteCount, 2)
+})
 test('日期采用周一开头，包含闰日', () => {
   assert.equal(datesOf('2028-02').length, 29)
   assert.equal(addDays('2028-02-29', 1), '2028-03-01')
   assert.equal(weekday('2027-01-10'), 6)
+})
+test('解析 IHG 官网酒店介绍与设施', () => {
+  const intro = parseHotelIntro({
+    marketing: {
+      marketingText: {
+        welcomeMessage: '<p>第一段介绍</p><p>第二段 &amp; 更多</p>',
+      },
+    },
+    brandInfo: { SPBrandName: '洲际', brandName: 'InterContinental' },
+    address: { street1: '测试路 88 号', city: '上海', country: { name: '中国' } },
+    callCenter: { phoneNumber: '400-000-0000' },
+    facilities: [{ name: '儿童乐园' }, { name: '室内泳池' }, { name: '儿童乐园' }],
+    profile: { averageReview: 4.6, totalReviews: 321, dateOpened: '2010-01-01' },
+    policies: { pet: { petsAllowed: false, description: '<p>不允许携带宠物</p>' } },
+    parking: {
+      carParkingAvailable: true,
+      complimentaryDailySelfParking: true,
+      parkingDescription: '<p>提供免费停车场</p>',
+    },
+  })
+  assert.equal(intro.description, '第一段介绍\n\n第二段 & 更多')
+  assert.equal(intro.brand, '洲际')
+  assert.equal(intro.address, '测试路 88 号 上海 中国')
+  assert.equal(intro.phone, '400-000-0000')
+  assert.deepEqual(intro.facilities, ['儿童乐园', '室内泳池'])
+  assert.equal(intro.petPolicy.allowed, false)
+  assert.equal(intro.petPolicy.description, '不允许携带宠物')
+  assert.equal(intro.parking.complimentary, true)
+  assert.equal(intro.parking.description, '提供免费停车场')
 })
 test('提取折扣后的积分报价', () => {
   const data = parseCard({
@@ -142,4 +192,11 @@ test('2027 年节假日与调休上班日按官方通知标记', () => {
   const values = Object.values(chinaSpecialDays)
   assert.equal(values.filter((day) => day.type === 'holiday').length, 29)
   assert.equal(values.filter((day) => day.type === 'workday').length, 5)
+})
+test('日期显示农历月日，尤其是春节初一初二', () => {
+  assert.equal(lunarDate('2026-12-23').text, '冬月十五')
+  assert.equal(lunarDate('2027-02-07').text, '正月初一')
+  assert.equal(lunarDate('2027-02-08').text, '正月初二')
+  assert.equal(lunarDate('2027-06-09').text, '五月初五')
+  assert.equal(lunarDate('2027-09-15').text, '八月十五')
 })

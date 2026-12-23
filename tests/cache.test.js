@@ -23,7 +23,24 @@ test('一次报价请求同时填充积分与现金缓存，后续请求直接�
               hotelInfo: [
                 {
                   hotelCode: 'SYXHA',
-                  profile: { name: '三亚半山半岛洲际度假酒店' },
+                  callCenter: { phoneNumber: '400-000-0000' },
+                  address: {
+                    street1: '测试地址 88 号',
+                    city: '三亚',
+                    country: { name: '中国' },
+                  },
+                  marketing: {
+                    marketingText: {
+                      welcomeMessage: '<p>IHG 官网酒店介绍</p>',
+                    },
+                  },
+                  brandInfo: { SPBrandName: '洲际' },
+                  facilities: [{ name: '儿童乐园' }, { name: '室内泳池' }],
+                  profile: {
+                    name: '三亚半山半岛洲际度假酒店',
+                    averageReview: 4.7,
+                    totalReviews: 100,
+                  },
                 },
                 {
                   hotelCode: 'LQSHX',
@@ -128,4 +145,15 @@ test('一次报价请求同时填充积分与现金缓存，后续请求直接�
     { headers: { 'X-Local-Search': '1' } },
   ).then((response) => response.json())
   assert.equal(month[date].rows[0].points, 51000)
+
+  const hotel = await fetch(
+    `http://127.0.0.1:${port}/api/hotel?city=${encodeURIComponent('三亚')}&date=${date}&code=SYXHA`,
+    { headers: { 'X-Local-Search': '1' } },
+  ).then((response) => response.json())
+  assert.equal(hotel.name, '三亚半山半岛洲际度假酒店')
+  assert.equal(hotel.introduction.description, 'IHG 官网酒店介绍')
+  assert.equal(hotel.introduction.brand, '洲际')
+  assert.deepEqual(hotel.introduction.facilities, ['儿童乐园', '室内泳池'])
+  assert.equal(hotel.introduction.averageReview, 4.7)
+  assert.equal(hotel.introduction.reviewCount, 100)
 })

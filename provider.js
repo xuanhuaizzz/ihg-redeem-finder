@@ -14,8 +14,75 @@ const headers = {
   referer: 'https://www.ihg.com.cn/',
   'user-agent': userAgent,
 }
-const hotelQuery =
-  'query GetHotelDetails($detailsInput:HotelArgs){getHotels(input:$detailsInput){hotelInfo{hotelCode profile{name latLong{lat lon}}}}}'
+const hotelQuery = `
+query GetHotelDetails($detailsInput: HotelArgs) {
+  getHotels(input: $detailsInput) {
+    hotelInfo {
+      hotelCode
+      callCenter {
+        phoneNumber
+      }
+      address {
+        street1
+        street2
+        street3
+        city
+        zip
+        state {
+          name
+        }
+        country {
+          name
+          code
+        }
+      }
+      marketing {
+        marketingText {
+          welcomeMessage
+        }
+      }
+      brandInfo {
+        SPBrandName
+        brandName
+        brandCode
+        chainCode
+      }
+      facilities {
+        name
+        id
+      }
+      parking {
+        complimentaryDailySelfParking
+        parkingDescription
+        carParkingAvailable
+        valetParkingAvailable
+      }
+      policies {
+        pet {
+          petsAllowed
+          guideDogsOrServiceAnimalsAllowed
+          description
+        }
+      }
+      badges {
+        name
+        id
+      }
+      profile {
+        name
+        averageReview
+        totalReviews
+        dateOpened
+        hotelStatus
+        latLong {
+          lat
+          lon
+        }
+      }
+    }
+  }
+}
+`
 let apiKeyTask
 
 async function discoverApiKey() {
@@ -84,6 +151,88 @@ async function postJson(path, body, attempts = 2) {
   throw lastError || Error('官网接口暂时不可用')
 }
 
+function plainOfficialText(value) {
+  return String(value || '')
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*p\s*>/gi, '\n\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\r/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+const uniqueText = (values) => [
+  ...new Set(
+    (Array.isArray(values) ? values : [])
+      .map(plainOfficialText)
+      .filter(Boolean),
+  ),
+]
+
+const numberOrNull = (value) => {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+export function parseHotelIntro(hotel) {
+  const address = hotel?.address || {}
+  const addressParts = [
+    address.street1,
+    address.street2,
+    address.street3,
+    address.city,
+    address.state?.name,
+    address.country?.name,
+    address.zip,
+  ]
+    .map((part) => String(part || '').trim())
+    .filter(Boolean)
+  return {
+    description: plainOfficialText(
+      hotel?.marketing?.marketingText?.welcomeMessage,
+    ),
+    brand:
+      String(
+        hotel?.brandInfo?.SPBrandName || hotel?.brandInfo?.brandName || '',
+      ).trim(),
+    address: [...new Set(addressParts)].join(' '),
+    phone: String(hotel?.callCenter?.phoneNumber || '').trim(),
+    facilities: uniqueText(
+      (hotel?.facilities || []).map((facility) => facility?.name),
+    ).slice(0, 18),
+    badges: uniqueText((hotel?.badges || []).map((badge) => badge?.name)),
+    averageReview: numberOrNull(hotel?.profile?.averageReview),
+    reviewCount: numberOrNull(hotel?.profile?.totalReviews),
+    openedAt: String(hotel?.profile?.dateOpened || '').trim(),
+    status: String(hotel?.profile?.hotelStatus || '').trim(),
+    petPolicy: {
+      allowed:
+        typeof hotel?.policies?.pet?.petsAllowed === 'boolean'
+          ? hotel.policies.pet.petsAllowed
+          : null,
+      description: plainOfficialText(hotel?.policies?.pet?.description),
+    },
+    parking: {
+      available:
+        typeof hotel?.parking?.carParkingAvailable === 'boolean'
+          ? hotel.parking.carParkingAvailable
+          : null,
+      complimentary:
+        typeof hotel?.parking?.complimentaryDailySelfParking === 'boolean'
+          ? hotel.parking.complimentaryDailySelfParking
+          : null,
+      description: plainOfficialText(hotel?.parking?.parkingDescription),
+    },
+  }
+}
+
 export async function fetchHotels(city, date) {
   const [lat, lon] = cities[city]
   const data = await postJson('/graphql/v1/hotels', {
@@ -118,6 +267,7 @@ export async function fetchHotels(city, date) {
       return {
         id: hotel.hotelCode,
         name: hotel.profile?.name || hotel.hotelCode,
+        introduction: parseHotelIntro(hotel),
         ...(Number.isFinite(latitude) && Number.isFinite(longitude)
           ? { latitude, longitude }
           : {}),

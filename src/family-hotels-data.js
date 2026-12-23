@@ -1,6 +1,6 @@
 // 由 scripts/xhs-family-collector.mjs 生成；只保存公开笔记摘要与稳定链接。
 export const familyHotelsData = {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "rule": {
     "years": [
       2025,
@@ -51,7 +51,8 @@ export const familyHotelsData = {
     "大连": 3,
     "宁波": 3,
     "无锡": 3,
-    "台北": 3
+    "台北": 3,
+    "福州": 4
   },
   "cities": {
     "上海": {
@@ -4172,6 +4173,205 @@ export const familyHotelsData = {
         }
       ],
       "hotels": []
+    },
+    "福州": {
+      "city": "福州",
+      "target": 4,
+      "status": "partial",
+      "opened": 9,
+      "attempts": [
+        {
+          "queryIndex": 0,
+          "query": "福州 洲际旗下 亲子酒店",
+          "cardsSeen": 16,
+          "opened": 2,
+          "hotels": 0
+        },
+        {
+          "queryIndex": 1,
+          "query": "福州 IHG 亲子酒店",
+          "cardsSeen": 16,
+          "opened": 1,
+          "hotels": 1
+        },
+        {
+          "queryIndex": 2,
+          "query": "福州 亲子酒店 皇冠假日 假日 英迪格",
+          "cardsSeen": 16,
+          "opened": 0,
+          "hotels": 1
+        },
+        {
+          "queryIndex": 2,
+          "query": "福州 亲子酒店 皇冠假日 假日 英迪格",
+          "cardsSeen": 16,
+          "opened": 3,
+          "hotels": 2
+        },
+        {
+          "queryIndex": 3,
+          "query": "福州 洲际旗下 酒店 带娃 遛娃 入住体验",
+          "cardsSeen": 16,
+          "opened": 3,
+          "hotels": 3
+        }
+      ],
+      "debug": [
+        {
+          "id": "69c0e7e40000000021011b25",
+          "title": "福州世茂洲际入住体验篇",
+          "author": "爱西瓜的老王",
+          "date": "2026-03-23",
+          "hotel": "FOCHA",
+          "scope": true,
+          "highlights": 1,
+          "cautions": 1
+        },
+        {
+          "id": "68e649eb000000000700e048",
+          "title": "福州融侨水乡皇冠假日国庆入住体验🥳",
+          "author": "高山我梦",
+          "date": "2025-11-15",
+          "hotel": "FOCFS",
+          "scope": true,
+          "highlights": 0,
+          "cautions": 0
+        },
+        {
+          "id": "6ae20cb40000000028029f35",
+          "title": "福州亲子酒店极限三选一",
+          "author": "🌟",
+          "dateText": "10-28",
+          "eligible": true,
+          "hotel": "",
+          "official": false
+        }
+      ],
+      "hotels": [
+        {
+          "id": "FOCEC",
+          "name": "福州榕发会展假日酒店",
+          "brand": "假日酒店",
+          "score": 64,
+          "noteCount": 2,
+          "newestDate": "2026-02-04",
+          "highlights": [
+            "房间整面超大窗，帐篷+地垫+童趣床品全配齐，定制儿童房卡，孩子可以自己挂在脖子上开门，而且退房后能带回家哦！",
+            "智能系统娃玩得超开心，超大洗手间很友好，儿童马桶圈、脚凳全备啦～还有温奶器～",
+            "来福州带娃就住这家，直接躺平遛娃不费妈，娃玩得开心，大人也舒心",
+            "带娃打卡𝟏𝟎𝟎家酒店之｜福州榕发会展假日"
+          ],
+          "cautions": [],
+          "facilities": [
+            "room"
+          ],
+          "facilityLabels": [
+            "亲子房/儿童用品"
+          ],
+          "notes": [
+            {
+              "id": "69829ca2000000002203b7e4",
+              "title": "福州亲子游躺平攻略✅住对酒店超省妈",
+              "author": "莹莹",
+              "date": "2026-02-04",
+              "url": "https://www.xiaohongshu.com/explore/69829ca2000000002203b7e4",
+              "likes": "178",
+              "highlights": [
+                "房间整面超大窗，帐篷+地垫+童趣床品全配齐，定制儿童房卡，孩子可以自己挂在脖子上开门，而且退房后能带回家哦！",
+                "智能系统娃玩得超开心，超大洗手间很友好，儿童马桶圈、脚凳全备啦～还有温奶器～",
+                "来福州带娃就住这家，直接躺平遛娃不费妈，娃玩得开心，大人也舒心"
+              ],
+              "cautions": [],
+              "facilities": [
+                "room"
+              ]
+            },
+            {
+              "id": "68f76fe1000000000700b80d",
+              "title": "带娃打卡𝟏𝟎𝟎家酒店之｜福州榕发会展假日",
+              "author": "🥚鸡蛋能做蛋炒饭",
+              "date": "2025-10-21",
+              "url": "https://www.xiaohongshu.com/explore/68f76fe1000000000700b80d",
+              "likes": "18",
+              "highlights": [
+                "带娃打卡𝟏𝟎𝟎家酒店之｜福州榕发会展假日",
+                "很适合带娃家庭，分享给大家✨",
+                "小朋友在里面跑来跑去完全没问题"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        },
+        {
+          "id": "FOCHA",
+          "name": "福州世茂洲际酒店",
+          "brand": "洲际",
+          "score": 44,
+          "noteCount": 1,
+          "newestDate": "2026-03-23",
+          "highlights": [
+            "房内备品是两套标准成人套，打电话给前台会及时送来儿童备品"
+          ],
+          "cautions": [
+            "应该属于是城市酒店的定位所以没有配儿童游乐中心，健身房器材还是比较齐全，泳池大小一般，但是比较闷"
+          ],
+          "facilities": [
+            "pool"
+          ],
+          "facilityLabels": [
+            "儿童戏水/泳池"
+          ],
+          "notes": [
+            {
+              "id": "69c0e7e40000000021011b25",
+              "title": "福州世茂洲际入住体验篇",
+              "author": "爱西瓜的老王",
+              "date": "2026-03-23",
+              "url": "https://www.xiaohongshu.com/explore/69c0e7e40000000021011b25",
+              "likes": "7",
+              "highlights": [
+                "房内备品是两套标准成人套，打电话给前台会及时送来儿童备品"
+              ],
+              "cautions": [
+                "应该属于是城市酒店的定位所以没有配儿童游乐中心，健身房器材还是比较齐全，泳池大小一般，但是比较闷"
+              ],
+              "facilities": [
+                "pool"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "FOCCP",
+          "name": "福州融侨皇冠假日酒店",
+          "brand": "皇冠假日",
+          "score": 38,
+          "noteCount": 1,
+          "newestDate": "2026-03-25",
+          "highlights": [
+            "春假去福州🌿4天3晚亲子悠闲游攻略🍃"
+          ],
+          "cautions": [],
+          "facilities": [],
+          "facilityLabels": [],
+          "notes": [
+            {
+              "id": "69c3ad2a000000001a029156",
+              "title": "春假去福州🌿4天3晚亲子悠闲游攻略🍃",
+              "author": "大大大西瓜🍉",
+              "date": "2026-03-25",
+              "url": "https://www.xiaohongshu.com/explore/69c3ad2a000000001a029156",
+              "likes": "193",
+              "highlights": [
+                "春假去福州🌿4天3晚亲子悠闲游攻略🍃"
+              ],
+              "cautions": [],
+              "facilities": []
+            }
+          ]
+        }
+      ]
     }
   }
 }

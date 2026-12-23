@@ -21,7 +21,7 @@ let active = 0
 const pathFor = (city, date, cash) =>
   join(cacheDir, (cash ? 'cash' : 'city') + '-' + city + '-' + date + '.json')
 const directoryPath = (city) => join(cacheDir, 'hotels-' + city + '.json')
-const directorySchemaVersion = 1
+const directorySchemaVersion = 2
 
 function readJson(path) {
   try {
@@ -149,6 +149,11 @@ function directory(city, date) {
     .finally(() => directoryPending.delete(city))
   directoryPending.set(city, task)
   return task
+}
+
+export async function lookupHotel(city, date, code) {
+  const hotels = await directory(city, date)
+  return hotels.find((hotel) => hotel.id === code) || null
 }
 
 function fetchEntry(city, date) {

@@ -68,6 +68,7 @@ export const CITY_TARGETS = {
   苏州: 4,
   重庆: 4,
   厦门: 4,
+  福州: 4,
   珠海: 4,
   青岛: 4,
   武汉: 4,
@@ -372,7 +373,7 @@ async function openSearch(tab, query) {
     .waitFor({ state: 'visible', timeout: 12000 })
     .catch(() => {})
   await tab.playwright.waitForTimeout(650)
-  await tab.scroll([700, 650], 'down', 2)
+  await tab.scroll([220, 320], 'down', 2)
   await tab.playwright.waitForTimeout(900)
 }
 

@@ -3,7 +3,13 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { addDays, shiftMonth, today } from '../src/shared.js'
+import {
+  addDays,
+  label,
+  lunarDate,
+  shiftMonth,
+  today,
+} from '../src/shared.js'
 
 test('跨月、暂停再继续、收藏和比价，手机与桌面保持同样的查询条件', async (t) => {
   const port = String(21000 + (process.pid % 10000))
@@ -41,6 +47,30 @@ test('跨月、暂停再继续、收藏和比价，手机与桌面保持同样�
             { id: 'SYXHA', name: '三亚半山半岛洲际度假酒店' },
           ]
       if (url.pathname === '/api/month') return route.fulfill({ json: {} })
+      if (url.pathname === '/api/hotel') {
+        const code = url.searchParams.get('code')
+        const row = rows.find((hotel) => hotel.id === code) || rows[0]
+        return route.fulfill({
+          json: {
+            ...row,
+            introduction: {
+              brand: '洲际',
+              description: '这是来自 IHG 官网的官方酒店介绍。',
+              address: '测试地址 88 号',
+              phone: '400-000-0000',
+              facilities: ['儿童乐园', '室内泳池'],
+              averageReview: 4.6,
+              reviewCount: 321,
+              parking: {
+                available: true,
+                complimentary: true,
+                description: '提供免费停车场',
+              },
+              petPolicy: { allowed: false, description: '不允许携带宠物' },
+            },
+          },
+        })
+      }
       if (!cash) queried.push(date)
       await new Promise((resolve) => setTimeout(resolve, 160))
       if (cash) {
@@ -117,19 +147,83 @@ test('跨月、暂停再继续、收藏和比价，手机与桌面保持同样�
     assert.equal(await p.locator('.tagFilter,.hotelTags').count(), 0)
     await click('地图选酒店')
     await p.locator('.mapHotelList').waitFor()
+    const mapRows = () => p.locator('.mapHotelRows > button')
+    await mapRows().first().waitFor()
+    assert.match(await mapRows().first().innerText(), /SYXHA/)
+    await p.locator('.mapSortButton').click()
+    assert.match(await mapRows().first().innerText(), /SYXOA/)
+    await p.locator('.mapSortButton').click()
+    assert.match(await mapRows().first().innerText(), /SYXHA/)
     await p
-      .locator('.mapHotelList > div > button')
-      .filter({ hasText: 'SYXHA' })
+      .locator('.mapMarker')
+      .filter({ hasText: '三亚半山半岛' })
+      .first()
       .click()
+    const introDialog = p.getByRole('dialog', { name: '酒店介绍' })
+    await introDialog.waitFor()
+    await introDialog
+      .getByText('这是来自 IHG 官网的官方酒店介绍。')
+      .waitFor()
+    assert.match(await introDialog.innerText(), /儿童乐园/)
+    assert.match(await introDialog.innerText(), /测试地址 88 号/)
+    await introDialog.getByRole('button', { name: '关闭酒店介绍' }).click()
+    await mapRows().filter({ hasText: 'SYXHA' }).click()
+    await introDialog.waitFor()
+    await introDialog
+      .getByText('这是来自 IHG 官网的官方酒店介绍。')
+      .waitFor()
+    await introDialog.getByRole('button', { name: '关闭酒店介绍' }).click()
+    const dayPickerButton = () =>
+      p.getByRole('button', { name: /^入住日期 · 1 晚 / })
+    assert.match(
+      await dayPickerButton().innerText(),
+      new RegExp(lunarDate(today()).text),
+    )
+    const previousDay = p.getByRole('button', { name: '前一天', exact: true })
+    assert.equal(await previousDay.isDisabled(), true)
+    await p.getByRole('button', { name: '后一天', exact: true }).click()
+    await p.waitForFunction(() => {
+      const row = [...document.querySelectorAll('.mapHotelRows > button')]
+        .find((button) => button.textContent.includes('SYXHA'))
+      return row?.textContent.includes('无房')
+    })
+    assert.ok(queried.includes(rangeDate))
+    assert.match(
+      await dayPickerButton().getAttribute('aria-label'),
+      new RegExp(rangeDate),
+    )
+    assert.match(
+      await dayPickerButton().innerText(),
+      new RegExp(lunarDate(rangeDate).text),
+    )
+    assert.equal(await previousDay.isEnabled(), true)
+    await previousDay.click()
+    await p.waitForFunction((date) =>
+      document
+        .querySelector('.mapDayPicker .dateTrigger')
+        ?.getAttribute('aria-label')
+        ?.includes(date),
+    today())
+    assert.match(
+      await p
+        .locator('.mapHotelRows > button')
+        .filter({ hasText: 'SYXHA' })
+        .innerText(),
+      /20,000/,
+    )
     await p.getByRole('button', { name: '时间段', exact: true }).click()
-    await p.getByLabel('地图开始日期').fill(today())
-    await p.getByLabel('地图结束日期').fill(addDays(today(), 1))
+    assert.equal(await p.locator('input[type=date]').count(), 0)
+    await p.getByRole('button', { name: /^结束日期 / }).click()
+    await p
+      .getByRole('dialog', { name: '结束日期日历' })
+      .getByRole('button', { name: new RegExp('^' + label(rangeDate)) })
+      .click()
     await p.getByRole('button', { name: '查询时间段价格', exact: true }).click()
     await p.getByText('时间段平均积分', { exact: true }).waitFor()
     await p.getByText('均值 25,000', { exact: true }).first().waitFor()
     assert.match(
       await p
-        .locator('.mapHotelList > div > button')
+        .locator('.mapHotelRows > button')
         .filter({ hasText: 'SYXHA' })
         .innerText(),
       /—/,
@@ -155,9 +249,20 @@ test('跨月、暂停再继续、收藏和比价，手机与桌面保持同样�
     await p.locator('.day.normal,.day.best').first().waitFor()
     await p.locator('.legend').getByText('节假日').waitFor()
     await p.locator('.legend').getByText('调休上班').waitFor()
+    assert.ok((await p.locator('.day .lunarDay').count()) >= 28)
     if (month === '2027-02') {
       assert.equal(await p.locator('.day.holiday .specialPill').count(), 9)
+      assert.equal(await p.locator('.day.holiday .lunarDay').count(), 9)
       assert.equal(await p.locator('.day.workday .specialPill').count(), 1)
+      const newYear = p.locator('.day').filter({ hasText: '正月初一' })
+      assert.equal(await newYear.count(), 1)
+      await newYear.click()
+      await p
+        .getByText('入住 · 农历正月初一', { exact: true })
+        .waitFor()
+      await p
+        .getByText('离店 · 农历正月初二', { exact: true })
+        .waitFor()
       const holiday = await p
         .getByRole('button', { name: /2月5日.*春节假期/ })
         .innerText()
@@ -167,7 +272,8 @@ test('跨月、暂停再继续、收藏和比价，手机与桌面保持同样�
       assert.match(holiday, /休/)
       assert.match(workday, /班/)
     }
-    await click('查询整月')
+    await p.locator('.search:enabled').waitFor()
+    await p.locator('.search:enabled').click()
     await click('暂停查询')
     await p.locator('.search:enabled').waitFor()
     const pausedCount = queried.filter((d) => d.startsWith(month)).length
@@ -195,7 +301,13 @@ test('跨月、暂停再继续、收藏和比价，手机与桌面保持同样�
     await p.locator('.options > button').first().click()
     assert.equal(await p.locator('.day.best').count(), 1)
     await click('同城比价')
-    await p.locator('input[type=date]').fill(month + '-14')
+    await p.getByRole('button', { name: /^入住日期 · 1 晚 / }).click()
+    await p
+      .getByRole('dialog', { name: '入住日期 · 1 晚日历' })
+      .getByRole('button', {
+        name: new RegExp('^' + label(month + '-14')),
+      })
+      .click()
     await p.locator('.row .out').first().waitFor()
     assert.equal(await p.locator('.comparison .tagFilter').count(), 0)
     await p.locator('.row:not(.tablehead)').first().waitFor()

@@ -37,6 +37,7 @@ import {
   fmt,
   bookingUrl,
   chinaSpecialDays,
+  lunarDate,
 } from './shared'
 import { familyCityView, familySearchUrl } from './family-hotels'
 import './style.css'
@@ -107,6 +108,19 @@ async function api(
   if (!response.ok) throw Error('暂未取得官网报价')
   return response.json()
 }
+async function fetchHotelIntroduction(city, date, code) {
+  const response = await fetch(
+    '/api/hotel?' +
+      new URLSearchParams({
+        city,
+        date,
+        code,
+      }),
+    { headers: { 'X-Local-Search': '1' } },
+  )
+  if (!response.ok) throw Error('暂未取得 IHG 官网酒店介绍')
+  return response.json()
+}
 function Picker({
   title,
   icon: Icon,
@@ -134,6 +148,154 @@ function Picker({
         <ChevronDown size={16} />
       </button>
       {on && <div className="popover">{children}</div>}
+    </div>
+  )
+}
+function DatePicker({
+  title,
+  value,
+  min,
+  max,
+  kind,
+  open,
+  setOpen,
+  onChange,
+  variant = '',
+}) {
+  const on = open === kind
+  const [viewMonth, setViewMonth] = useState(value.slice(0, 7))
+  useEffect(() => {
+    if (on) setViewMonth(value.slice(0, 7))
+  }, [on, value])
+  const minMonth = min.slice(0, 7)
+  const maxMonth = max.slice(0, 7)
+  const availableMonths = months.filter(
+    (month) => month >= minMonth && month <= maxMonth,
+  )
+  const monthIndex = availableMonths.indexOf(viewMonth)
+  const days = datesOf(viewMonth)
+  const todayAvailable = now >= min && now <= max
+  const selectedLunar = lunarDate(value)
+  const selectedHoliday = chinaSpecialDays[value]?.type === 'holiday'
+  function moveMonth(delta) {
+    const next = availableMonths[monthIndex + delta]
+    if (next) setViewMonth(next)
+  }
+  function choose(day) {
+    onChange(day)
+    setOpen('')
+  }
+  return (
+    <div className={'dateControl ' + variant}>
+      <button
+        type="button"
+        className="dateTrigger"
+        aria-haspopup="dialog"
+        aria-expanded={on}
+        aria-label={`${title} ${value} 农历${selectedLunar.text}${
+          selectedHoliday ? ' ' + chinaSpecialDays[value].label : ''
+        }`}
+        onClick={() => setOpen(on ? '' : kind)}
+      >
+        <span>
+          <small>{title}</small>
+          <span className="dateTriggerValue">
+            <b>{shortDate(value)}</b>
+            <em
+              className={
+                'dateLunar' + (selectedHoliday ? ' holiday' : '')
+              }
+            >
+              {selectedLunar.text}
+            </em>
+          </span>
+        </span>
+        <ChevronDown size={15} />
+      </button>
+      {on && (
+        <div
+          className="dateCalendar"
+          role="dialog"
+          aria-label={`${title}日历`}
+        >
+          <div className="dateCalHead">
+            <button
+              type="button"
+              aria-label="上个月"
+              disabled={monthIndex <= 0}
+              onClick={() => moveMonth(-1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <strong>{monthTitle(viewMonth)}</strong>
+            <button
+              type="button"
+              aria-label="下个月"
+              disabled={monthIndex < 0 || monthIndex >= availableMonths.length - 1}
+              onClick={() => moveMonth(1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+          <div className="dateCalWeek" aria-hidden="true">
+            {['一', '二', '三', '四', '五', '六', '日'].map((day) => (
+              <span key={day}>{day}</span>
+            ))}
+          </div>
+          <div className="dateCalGrid">
+            {Array.from({ length: weekday(days[0]) }, (_, index) => (
+              <span key={'blank-' + index} />
+            ))}
+            {days.map((day) => {
+              const disabled = day < min || day > max
+              const special = chinaSpecialDays[day]
+              const lunar = lunarDate(day)
+              const selected = day === value
+              return (
+                <button
+                  type="button"
+                  key={day}
+                  disabled={disabled}
+                  aria-label={
+                    label(day) +
+                    ' 农历' +
+                    lunar.text +
+                    (special ? ' ' + special.label : '')
+                  }
+                  aria-pressed={selected}
+                  className={
+                    'dateCalDay' +
+                    (selected ? ' selected' : '') +
+                    (day === now ? ' today' : '') +
+                    (special ? ' ' + special.type : '')
+                  }
+                  onClick={() => choose(day)}
+                >
+                  <span>{+day.slice(-2)}</span>
+                  <small className="dateCalLunar">{lunar.dayName}</small>
+                  {special && (
+                    <i className={`specialPill ${special.type}`}>
+                      {special.tag}
+                    </i>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+          <div className="dateCalFoot">
+            <span>
+              可选 {shortDate(min)} 至 {shortDate(max)}
+            </span>
+            <button
+              type="button"
+              disabled={!todayAvailable}
+              onClick={() => choose(now)}
+            >
+              选今天
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -503,6 +665,160 @@ function FamilyHotelBoard({
     </section>
   )
 }
+function HotelIntroModal({ state, city, date, onClose, onRetry }) {
+  if (!state) return null
+  const hotel = state.hotel
+  const data = state.data
+  const intro = data?.introduction || {}
+  const openedAt = String(intro.openedAt || '').slice(0, 10)
+  const petText =
+    intro.petPolicy?.description ||
+    (intro.petPolicy?.allowed === true
+      ? '允许携带宠物'
+      : intro.petPolicy?.allowed === false
+        ? '不允许携带宠物'
+        : '')
+  const parkingText =
+    intro.parking?.description ||
+    (intro.parking?.available === true
+      ? intro.parking?.complimentary === true
+        ? '提供免费停车场'
+        : '提供停车场'
+      : intro.parking?.available === false
+        ? '暂不提供停车场'
+        : '')
+  return (
+    <div className="shade hotelIntroShade" onClick={onClose}>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="酒店介绍"
+        className="panel modal hotelIntroCard"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          className="icon hotelIntroClose"
+          aria-label="关闭酒店介绍"
+          onClick={onClose}
+        >
+          <X />
+        </button>
+        <div className="introTop">
+          <span className="introKicker">IHG 官网酒店介绍</span>
+          <h2>{data?.name || hotel.name}</h2>
+          <div className="introMetaPills">
+            {intro.brand && <em>{intro.brand}</em>}
+            <span>{hotel.id}</span>
+            {intro.averageReview != null && (
+              <span>
+                {intro.averageReview.toFixed(1)} / 5
+                {intro.reviewCount != null
+                  ? ` · ${fmt(intro.reviewCount)} 条官网评价`
+                  : ''}
+              </span>
+            )}
+          </div>
+        </div>
+        {state.loading ? (
+          <div className="introLoading" aria-live="polite">
+            <LoaderCircle className="spin" size={24} />
+            正在读取 IHG 官网酒店介绍…
+          </div>
+        ) : state.error ? (
+          <div className="introError" role="alert">
+            <p>{state.error}</p>
+            <button className="action" onClick={onRetry}>
+              重新获取
+            </button>
+          </div>
+        ) : (
+          <div className="introBody">
+            {(intro.address || intro.phone || openedAt) && (
+              <div className="introFacts">
+                {intro.address && (
+                  <div>
+                    <MapPin size={17} />
+                    <span>
+                      <small>酒店地址</small>
+                      <b>{intro.address}</b>
+                    </span>
+                  </div>
+                )}
+                {intro.phone && (
+                  <div>
+                    <Info size={17} />
+                    <span>
+                      <small>联系电话</small>
+                      <b>{intro.phone}</b>
+                    </span>
+                  </div>
+                )}
+                {openedAt && (
+                  <div>
+                    <CalendarDays size={17} />
+                    <span>
+                      <small>开业日期</small>
+                      <b>{openedAt}</b>
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+            {intro.description ? (
+              <div className="introDescription">
+                {intro.description
+                  .split(/\n{2,}/)
+                  .filter(Boolean)
+                  .map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+              </div>
+            ) : (
+              <p className="introMuted">
+                IHG 官网暂未返回该酒店的介绍文字。
+              </p>
+            )}
+            {intro.facilities?.length > 0 && (
+              <section className="introSection">
+                <h3>酒店设施</h3>
+                <div className="introChips">
+                  {intro.facilities.map((facility) => (
+                    <span key={facility}>{facility}</span>
+                  ))}
+                </div>
+              </section>
+            )}
+            {(petText || parkingText) && (
+              <section className="introSection">
+                <h3>入住提示</h3>
+                {parkingText && (
+                  <p>
+                    <b>停车</b>
+                    {parkingText}
+                  </p>
+                )}
+                {petText && (
+                  <p>
+                    <b>宠物</b>
+                    {petText}
+                  </p>
+                )}
+              </section>
+            )}
+          </div>
+        )}
+        <div className="introFooter">
+          <Out city={city} date={date} hotel={hotel} kind="introOfficialLink">
+            在 IHG 官网查看
+          </Out>
+          <small>
+            资料来自 IHG 中国官网公开接口，最终以官网实时页面为准。
+          </small>
+        </div>
+      </section>
+    </div>
+  )
+}
 const linkParams = new URLSearchParams(location.search)
 const initialCity = Object.hasOwn(cities, linkParams.get('city'))
   ? linkParams.get('city')
@@ -556,6 +872,8 @@ function App() {
     [rates, setRates] = useState({})
   const [mapSelected, setMapSelected] = useState(initialHotel)
   const [compareFilter, setCompareFilter] = useState('')
+  const [mapSortDescending, setMapSortDescending] = useState(false)
+  const [hotelIntro, setHotelIntro] = useState(null)
   const [open, changeOpen] = useState(''),
     [keyword, filter] = useState(''),
     [info, showInfo] = useState(false)
@@ -575,6 +893,7 @@ function App() {
     scan = useRef(0),
     cashGen = useRef(0),
     mapGen = useRef(0),
+    introTask = useRef(0),
     busyDates = useRef(new Set()),
     bar = useRef(null),
     detail = useRef(null)
@@ -610,6 +929,8 @@ function App() {
   const point = get(date)?.points,
     cash = rates[date]?.rows.find((r) => r.id === hotel?.id)
   const dateSpecial = chinaSpecialDays[date]
+  const dateLunar = lunarDate(date)
+  const nextDateLunar = lunarDate(addDays(date, 1))
   const ranked = valid
     .filter((d) => get(d)?.points && (!weekend || [4, 5].includes(weekday(d))))
     .sort((a, b) => get(a).points - get(b).points)
@@ -856,6 +1177,8 @@ function App() {
   }
   function switchTab(t) {
     pause()
+    introTask.current++
+    setHotelIntro(null)
     setTab(t)
     setOpen('')
     fail('')
@@ -864,6 +1187,9 @@ function App() {
     if (c !== city) {
       requestedHotel.current = null
       setCompareFilter('')
+      setMapSortDescending(false)
+      introTask.current++
+      setHotelIntro(null)
       setSort('积分从低到高')
       setCity(c)
       setDirectory(h ? [h] : [])
@@ -904,6 +1230,7 @@ function App() {
   }
   function chooseMapStart(d) {
     if (!d || d < now || d > limit) return
+    setMapError(false)
     setMapStart(d)
     setMapEnd((current) => {
       const max = addDays(d, MAP_RANGE_MAX_DAYS - 1)
@@ -913,7 +1240,33 @@ function App() {
   function chooseMapEnd(d) {
     const max = addDays(mapStart, MAP_RANGE_MAX_DAYS - 1)
     if (!d || d < mapStart || d > max) return
+    setMapError(false)
     setMapEnd(d)
+  }
+  function stepMapDay(delta) {
+    const next = addDays(mapStart, delta)
+    if (next < now || next > limit) return
+    setOpen('')
+    chooseMapStart(next)
+  }
+  async function showHotelIntro(item) {
+    if (!item?.id) return
+    setMapSelected(item)
+    const task = ++introTask.current
+    setHotelIntro({ hotel: item, loading: true, data: null, error: '' })
+    try {
+      const data = await fetchHotelIntroduction(city, date, item.id)
+      if (task !== introTask.current) return
+      setHotelIntro({ hotel: item, loading: false, data, error: '' })
+    } catch {
+      if (task !== introTask.current) return
+      setHotelIntro({
+        hotel: item,
+        loading: false,
+        data: null,
+        error: '暂未取得 IHG 官网酒店介绍，请稍后重试。',
+      })
+    }
   }
   function toggle(h, place = city) {
     if (!h) return
@@ -995,6 +1348,12 @@ function App() {
   }, [currencies.size])
   const mapRows = combineMapRows(mapDates, entries, directory)
   const mapHotels = mapRows.length ? mapRows : directory
+  const mapSortedHotels = mapHotels.slice().sort((a, b) => {
+    if (a.points == null && b.points == null) return 0
+    if (a.points == null) return 1
+    if (b.points == null) return -1
+    return mapSortDescending ? b.points - a.points : a.points - b.points
+  })
   const selectedMapHotel =
     mapHotels.find((item) => item.id === mapSelected?.id) || mapSelected
   return (
@@ -1140,28 +1499,20 @@ function App() {
                 </div>
               </Picker>
             ) : tab === COMPARE_TAB ? (
-              <label className="datePick">
+              <div className="datePick datePickCustom">
                 <CalendarDays size={21} />
-                <span>
-                  <small>入住日期 · 1 晚</small>
-                  <b>
-                    {monthTitle(date)}
-                    {+date.slice(-2)}日
-                  </b>
-                  <input
-                    type="date"
-                    aria-label="入住日期"
-                    onClick={(e) => e.currentTarget.showPicker?.()}
-                    min={now}
-                    max={limit}
-                    value={date}
-                    onChange={(e) => {
-                      if (e.target.validity.valid && e.target.value)
-                        chooseDate(e.target.value)
-                    }}
-                  />
-                </span>
-              </label>
+                <DatePicker
+                  title="入住日期 · 1 晚"
+                  value={date}
+                  min={now}
+                  max={limit}
+                  kind="compareDate"
+                  open={open}
+                  setOpen={setOpen}
+                  onChange={chooseDate}
+                  variant="compare"
+                />
+              </div>
             ) : tab === MAP_TAB ? (
               <div className="mapDate">
                 <CalendarDays size={21} />
@@ -1183,43 +1534,68 @@ function App() {
                     </button>
                   </div>
                   {mapMode === 'day' ? (
-                    <label className="mapDateInput">
-                      <small>入住日期 · 1 晚</small>
-                      <b>{shortDate(mapStart)}</b>
-                      <input
-                        type="date"
-                        aria-label="地图入住日期"
+                    <div className="mapDayPicker">
+                      <DatePicker
+                        title="入住日期 · 1 晚"
+                        value={mapStart}
                         min={now}
                         max={limit}
-                        value={mapStart}
-                        onChange={(e) => chooseMapStart(e.target.value)}
+                        kind="mapStart"
+                        open={open}
+                        setOpen={setOpen}
+                        onChange={chooseMapStart}
+                        variant="mapDay"
                       />
-                    </label>
+                      <div className="mapDayShortcuts" aria-label="日期快捷切换">
+                        <button
+                          type="button"
+                          className="mapDayStep"
+                          disabled={mapStart <= now}
+                          onClick={() => stepMapDay(-1)}
+                        >
+                          <ChevronLeft size={15} />
+                          前一天
+                        </button>
+                        <button
+                          type="button"
+                          className="mapDayStep"
+                          disabled={mapStart >= limit}
+                          onClick={() => stepMapDay(1)}
+                        >
+                          后一天
+                          <ChevronRight size={15} />
+                        </button>
+                      </div>
+                    </div>
                   ) : (
                     <div className="mapRangeDates">
-                      <label className="mapRangeDate">
-                        <small>开始日期</small>
-                        <input
-                          type="date"
-                          aria-label="地图开始日期"
-                          min={now}
-                          max={limit}
-                          value={mapStart}
-                          onChange={(e) => chooseMapStart(e.target.value)}
-                        />
-                      </label>
+                      <DatePicker
+                        title="开始日期"
+                        value={mapStart}
+                        min={now}
+                        max={limit}
+                        kind="mapStart"
+                        open={open}
+                        setOpen={setOpen}
+                        onChange={chooseMapStart}
+                        variant="mapStart"
+                      />
                       <span>至</span>
-                      <label className="mapRangeDate">
-                        <small>结束日期</small>
-                        <input
-                          type="date"
-                          aria-label="地图结束日期"
-                          min={mapStart}
-                          max={Math.min(limit, addDays(mapStart, MAP_RANGE_MAX_DAYS - 1))}
-                          value={mapEnd}
-                          onChange={(e) => chooseMapEnd(e.target.value)}
-                        />
-                      </label>
+                      <DatePicker
+                        title="结束日期"
+                        value={mapEnd}
+                        min={mapStart}
+                        max={
+                          addDays(mapStart, MAP_RANGE_MAX_DAYS - 1) < limit
+                            ? addDays(mapStart, MAP_RANGE_MAX_DAYS - 1)
+                            : limit
+                        }
+                        kind="mapEnd"
+                        open={open}
+                        setOpen={setOpen}
+                        onChange={chooseMapEnd}
+                        variant="mapEnd"
+                      />
                     </div>
                   )}
                 </div>
@@ -1293,7 +1669,7 @@ function App() {
                 hotels={mapHotels}
                 selectedId={selectedMapHotel?.id}
                 favoriteIds={cityFavorites}
-                onSelect={setMapSelected}
+                onSelect={showHotelIntro}
                 onContinue={() => {
                   setHotel(selectedMapHotel)
                   setDate(mapStart)
@@ -1301,21 +1677,40 @@ function App() {
                 }}
               />
               <section className="mapHotelList">
-                <h3>{mapMode === 'range' ? '时间段平均积分' : '单日积分价格'}</h3>
-                <p className="sub">
-                  {mapMode === 'range'
-                    ? '区间内只要有一天没有积分报价，就显示 —'
-                    : '点击酒店后查看它的按月积分'}
-                </p>
-                <div>
-                  {mapHotels
-                    .slice()
-                    .sort((a, b) => (a.points || Infinity) - (b.points || Infinity))
-                    .map((item) => (
+                <div className="mapListHead">
+                  <div>
+                    <h3>
+                      {mapMode === 'range' ? '时间段平均积分' : '单日积分价格'}
+                    </h3>
+                    <p className="sub">
+                      {mapMode === 'range'
+                        ? '区间内只要有一天没有积分报价，就显示 —'
+                        : '点击酒店查看官网介绍与按月积分'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className={
+                      'mapSortButton' +
+                      (mapSortDescending ? ' descending' : '')
+                    }
+                    aria-pressed={mapSortDescending}
+                    title={`按积分${mapSortDescending ? '降序' : '升序'}排列`}
+                    onClick={() =>
+                      setMapSortDescending((current) => !current)
+                    }
+                  >
+                    <ArrowDownUp size={14} />
+                    积分排序
+                    <em>{mapSortDescending ? '↓' : '↑'}</em>
+                  </button>
+                </div>
+                <div className="mapHotelRows">
+                  {mapSortedHotels.map((item) => (
                       <button
                         key={item.id}
                         className={item.id === selectedMapHotel?.id ? 'chosen' : ''}
-                        onClick={() => setMapSelected(item)}
+                        onClick={() => showHotelIntro(item)}
                       >
                         <span>
                           <b>{item.name}</b>
@@ -1432,6 +1827,7 @@ function App() {
                     p = get(d)?.points,
                     dim = weekend && ![4, 5].includes(weekday(d))
                   const special = chinaSpecialDays[d]
+                  const lunar = lunarDate(d)
                   const lowest = p && p === min && !dim
                   const state = disabled
                     ? 'disabled'
@@ -1449,11 +1845,15 @@ function App() {
                       key={d}
                       aria-label={
                         label(d) +
+                        ' 农历' +
+                        lunar.text +
                         (special ? ' ' + special.label : '') +
                         ' ' +
                         (disabled ? '不可选' : p ? fmt(p) + ' 积分' : status(d))
                       }
-                      title={special?.label}
+                      title={[lunar.text, special?.label]
+                        .filter(Boolean)
+                        .join(' · ')}
                       aria-pressed={d === date}
                       disabled={disabled}
                       onClick={() => chooseDate(d)}
@@ -1473,6 +1873,7 @@ function App() {
                           </i>
                         )}
                       </span>
+                      <small className="lunarDay">{lunar.text}</small>
                       {lowest && <em>最低</em>}
                       {!disabled &&
                         (busy === d ? (
@@ -1524,6 +1925,24 @@ function App() {
                   <CalendarDays />
                   {label(date)} <ArrowRight /> {label(addDays(date, 1))}
                   <small>1 晚</small>
+                </div>
+                <div className="lunarStayLine">
+                  <span
+                    className={
+                      dateSpecial?.type === 'holiday' ? 'holiday-lunar' : ''
+                    }
+                  >
+                    入住 · 农历{dateLunar.text}
+                  </span>
+                  <span
+                    className={
+                      chinaSpecialDays[addDays(date, 1)]?.type === 'holiday'
+                        ? 'holiday-lunar'
+                        : ''
+                    }
+                  >
+                    离店 · 农历{nextDateLunar.text}
+                  </span>
                 </div>
                 {dateSpecial && (
                   <div className={'dayNotice ' + dateSpecial.type}>
@@ -1767,6 +2186,16 @@ function App() {
           个人查询工具 · 数据来自 IHG 中国官网 · 1 间房，2 位成人，入住 1 晚
         </footer>
       </main>
+      <HotelIntroModal
+        state={hotelIntro}
+        city={city}
+        date={date}
+        onClose={() => {
+          introTask.current++
+          setHotelIntro(null)
+        }}
+        onRetry={() => showHotelIntro(hotelIntro?.hotel)}
+      />
       {info && (
         <div className="shade" onClick={() => showInfo(false)}>
           <section
